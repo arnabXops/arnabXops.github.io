@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Verification Over World Models (2026–2013) — Interactive Research Atlas</title>
+  <!-- Chosen Palette: Warm Stone & Oxford Teal Academic Atlas (#FAF8F5 warm alabaster background, #FFFFFF crisp card surfaces, #1E242B deep slate ink, #0F5C6E Oxford teal primary accent, #B85D3B terracotta warning/gap accent, and muted categorical tones for P1–P7) -->
+  <!-- Application Structure Plan: Designed a four-module task-oriented research atlas rather than mirroring linear markdown chapters: (1) Executive Telemetry & Core Empirical Thesis strip summarizing the 2013–2026 trajectory; (2) Interactive 2D Taxonomy Matrix (7 World Model Domains x 7 Verification Paradigms) with live cell counts, mechanism inspector, and one-click cross-filtering into the catalog; (3) Empirical Reality Check & Temporal Evolution interactive dashboard comparing frontier model failure rates across benchmarks and plotting the 2013–2026 methodological shift; (4) Full Interactive Literature Explorer covering all 226 works (216 primary papers + 10 surveys) with real-time search, domain/paradigm/era/venue filters, sort controls, and Card vs. Table views; and (5) Four-Pillar Architectural Synthesis. Chosen so researchers can move seamlessly from macro taxonomy and empirical diagnostics to granular citation discovery. -->
+  <!-- Visualization & Content Choices: (1) 7x7 Domain x Paradigm Intersection Matrix -> Goal: Organize & Cross-Filter -> Interactive CSS Grid Heatmap with Unicode icons and JS state synchronization -> Zero SVG, instant inspection of blind spots and counts; (2) Frontier Physics Gap Chart -> Goal: Compare visual realism vs. physical pass rates -> Chart.js Horizontal Bar Chart on Canvas with interactive category tabs (All Audits, Counterfactual P2, Visual/VoE P1/P4, Latent Probing & Safety P4/P7) -> Quantifies the dissociation between visual plausibility and physical fidelity; (3) Chronological Paradigm & Domain Evolution Chart -> Goal: Show 13-year shift (2013–2026) -> Chart.js Stacked Bar Chart on Canvas with Paradigm vs. Domain toggle -> Reveals the 2024–2026 explosion of specialized verification regimes; (4) Latent Identifiability & Safety Conservatism Chart -> Goal: Compare architectural inductive biases -> Chart.js Grouped Bar Chart on Canvas with interactive experiment switcher -> Illustrates parameter recoverability and conformal safety filter trade-offs. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF8F5;
+      color: #1E242B;
+      overflow-x: hidden;
+    }
+    .font-serif-display {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 310px;
+      max-height: 400px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 350px;
+      }
+    }
+    .matrix-cell {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .matrix-cell:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 92, 110, 0.14);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1EDE4;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #C8C1B4;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#0F5C6E] selection:text-white">
+
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E6E2D8]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0F5C6E] text-white font-mono-code text-sm font-semibold">Φ✓</span>
+          <div>
+            <span class="font-serif-display font-semibold text-base sm:text-lg tracking-tight text-[#1E242B]">Physics Verification Atlas</span>
+            <span class="hidden md:inline-block ml-2 text-xs font-mono-code px-2 py-0.5 rounded bg-[#EFECE4] text-[#525D6B]">2026 → 2013</span>
+          </div>
+        </div>
+        <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium">
+          <a href="#taxonomy-matrix" class="px-2.5 py-1.5 rounded-md text-[#3B4450] hover:bg-[#EFECE4] hover:text-[#0F5C6E] transition-colors">2D Taxonomy</a>
+          <a href="#empirical-diagnostics" class="px-2.5 py-1.5 rounded-md text-[#3B4450] hover:bg-[#EFECE4] hover:text-[#0F5C6E] transition-colors">Empirical Benchmarks</a>
+          <a href="#literature-explorer" class="px-2.5 py-1.5 rounded-md bg-[#0F5C6E] text-white hover:bg-[#0B4755] transition-colors">Explore 226 Works</a>
+          <a href="#architectural-synthesis" class="px-2.5 py-1.5 rounded-md text-[#3B4450] hover:bg-[#EFECE4] hover:text-[#0F5C6E] transition-colors">Synthesis</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-14">
+
+    <section class="bg-white border border-[#E6E2D8] rounded-2xl p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 text-xs font-mono-code uppercase tracking-wider text-[#0F5C6E] bg-[#EBF4F6] px-3 py-1 rounded-full">
+            <span>◈ Reverse-Chronological Research Taxonomy</span>
+            <span>•</span>
+            <span>Dec 2026 – Oct 2013</span>
+          </div>
+          <h1 class="font-serif-display text-2xl sm:text-4xl font-bold text-[#1E242B] leading-tight">
+            Physics Verification Over World Models
+          </h1>
+          <p class="text-sm sm:text-base text-[#454F5B] leading-relaxed">
+            When a learned world model generates a visually plausible video, predicts a latent transition, or rolls out a robot or vehicle trajectory, does it obey governing physical laws, preserve causal and counterfactual structure, and maintain verifiable safety boundaries? This interactive atlas organizes <strong>216 primary research works and 10 cross-domain surveys</strong> across <strong>seven World Model Domains</strong> and <strong>seven Physics Verification Paradigms (P1–P7)</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0 lg:w-80">
+          <div class="bg-[#FAF8F5] border border-[#E6E2D8] rounded-xl p-3.5">
+            <div class="text-xs font-medium text-[#525D6B]">Cataloged Works</div>
+            <div class="text-2xl font-bold font-mono-code text-[#0F5C6E] mt-0.5">226</div>
+            <div class="text-[11px] text-[#6B7685] mt-0.5">216 papers + 10 surveys</div>
+          </div>
+          <div class="bg-[#FAF8F5] border border-[#E6E2D8] rounded-xl p-3.5">
+            <div class="text-xs font-medium text-[#525D6B]">Taxonomy Axes</div>
+            <div class="text-2xl font-bold font-mono-code text-[#1E242B] mt-0.5">7 × 7</div>
+            <div class="text-[11px] text-[#6B7685] mt-0.5">Domains × Paradigms</div>
+          </div>
+          <div class="bg-[#FDF6F3] border border-[#EED5CA] rounded-xl p-3.5">
+            <div class="text-xs font-medium text-[#8C4227]">Exocentric Glitches</div>
+            <div class="text-2xl font-bold font-mono-code text-[#B85D3B] mt-0.5">83.3%</div>
+            <div class="text-[11px] text-[#8C4227] mt-0.5">93.5% egocentric clips</div>
+          </div>
+          <div class="bg-[#FDF6F3] border border-[#EED5CA] rounded-xl p-3.5">
+            <div class="text-xs font-medium text-[#8C4227]">Top Causal Accuracy</div>
+            <div class="text-2xl font-bold font-mono-code text-[#B85D3B] mt-0.5">24.8%</div>
+            <div class="text-[11px] text-[#8C4227] mt-0.5">SciWorldBench paired</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-[#ECE8DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FDF9F6] -mx-6 sm:-mx-8 -mb-6 sm:-mb-8 px-6 sm:px-8 py-4 rounded-b-2xl">
+        <div class="flex items-start gap-2.5 text-xs sm:text-sm text-[#3B4450]">
+          <span class="text-[#B85D3B] font-bold text-base leading-none mt-0.5">⚠</span>
+          <span>
+            <strong class="text-[#1E242B]">Overarching Empirical Finding:</strong> No current general-purpose visual or latent world model reliably passes rigorous physical verification. Visual realism, linear latent decodability, and closed-loop executability dissociate across every tested domain.
+          </span>
+        </div>
+        <button id="jump-to-explorer-btn" type="button" class="shrink-0 text-xs font-semibold text-[#0F5C6E] hover:text-[#093D49] underline underline-offset-4 cursor-pointer">
+          Browse full bibliography ↓
+        </button>
+      </div>
+    </section>
+
+    <section id="taxonomy-matrix" class="space-y-6">
+      <div class="space-y-2">
+        <div class="text-xs font-mono-code uppercase tracking-wider text-[#0F5C6E]">01 • Structural Architecture</div>
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E242B]">
+          Two-Dimensional Taxonomy: World Model Domains × Verification Paradigms
+        </h2>
+        <p class="text-sm sm:text-base text-[#454F5B] max-w-4xl leading-relaxed">
+          Physics verification cannot be organized along a single axis because every verification method depends directly on the world model's state representation: pixel diffusion models lack explicit state vectors for Lyapunov certificates, while continuous-time Neural ODEs lack visual semantics for multimodal critics. <strong>Click any cell, domain row, or paradigm column</strong> in the interactive matrix below to inspect mechanisms, representative frontier vs. base works, and blind spots—or filter the literature catalog directly to that intersection.
+        </p>
+      </div>
+
+      <div class="bg-white border border-[#E6E2D8] rounded-2xl p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-semibold text-[#1E242B]">Paradigm Legend:</span>
+            <span class="px-2 py-0.5 rounded bg-[#EBF4F6] text-[#0F5C6E] font-mono-code">P1 Measurement/Laws</span>
+            <span class="px-2 py-0.5 rounded bg-[#FDF3EE] text-[#A44A2A] font-mono-code">P2 Counterfactual</span>
+            <span class="px-2 py-0.5 rounded bg-[#F3F0F8] text-[#56457A] font-mono-code">P3 Critics/Judges</span>
+            <span class="px-2 py-0.5 rounded bg-[#EEF5F0] text-[#2B6443] font-mono-code">P4 VoE/Probing</span>
+            <span class="px-2 py-0.5 rounded bg-[#FCF6E8] text-[#8A6116] font-mono-code">P5 Neuro-Symbolic</span>
+            <span class="px-2 py-0.5 rounded bg-[#EEF2F8] text-[#2F4E7A] font-mono-code">P6 Closed-Loop</span>
+            <span class="px-2 py-0.5 rounded bg-[#F7EFF2] text-[#7D354D] font-mono-code">P7 Formal/Conformal</span>
+          </div>
+          <div class="text-xs text-[#6B7685]">
+            Cell numbers indicate cataloged works (primary + secondary tags)
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar pb-2">
+          <div id="taxonomy-grid" class="min-w-[860px]"></div>
+        </div>
+
+        <div id="taxonomy-inspector" class="bg-[#FAF8F5] border border-[#E0DBD0] rounded-xl p-5 transition-all">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="inspector-badge" class="text-xs font-mono-code font-semibold px-2.5 py-0.5 rounded bg-[#0F5C6E] text-white">P1 • Measurement- &amp; Law-Grounded</span>
+                <span id="inspector-subbadge" class="text-xs font-medium text-[#525D6B]">Active Paradigm Overview</span>
+              </div>
+              <h3 id="inspector-title" class="font-serif-display text-xl font-bold text-[#1E242B]">
+                P1: Measurement- &amp; Law-Grounded Verification
+              </h3>
+              <p id="inspector-mechanism" class="text-sm text-[#3B4450] leading-relaxed">
+                Compares extracted object trajectories, 3D/6-DoF poses, conservation invariants, or governing ODE/PDE fits directly against real laboratory sensors, physics simulators, or closed-form physical laws.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
+                <div class="bg-white border border-[#E6E2D8] rounded-lg p-3">
+                  <div class="font-semibold text-[#0F5C6E] mb-1">2026 Frontier ← Base Lineage</div>
+                  <div id="inspector-lineage" class="text-[#3B4450]">
+                    World Models' Last Exam (2026), VehDyn (2026), GAUGE (2026), Apple-π (2026) ← Physics-IQ (2025), Kang et al. (2024), Physics 101 (2016)
+                  </div>
+                </div>
+                <div class="bg-white border border-[#E6E2D8] rounded-lg p-3">
+                  <div class="font-semibold text-[#B85D3B] mb-1">Primary Blind Spots &amp; Failure Modes</div>
+                  <div id="inspector-blindspots" class="text-[#3B4450]">
+                    Often restricted to controlled cameras or rigid-body domains; object-tracker noise can corrupt extracted kinematics, and conservation laws alone can be gamed without dynamical equation checks.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col items-stretch sm:items-end justify-between gap-3 shrink-0">
+              <div class="text-left md:text-right">
+                <div class="text-xs text-[#6B7685]">Matching Papers in Catalog</div>
+                <div id="inspector-count" class="text-3xl font-bold font-mono-code text-[#0F5C6E]">102</div>
+              </div>
+              <button id="inspector-apply-filter" type="button" class="px-4 py-2.5 rounded-lg bg-[#0F5C6E] text-white text-xs font-semibold hover:bg-[#0B4755] transition-colors cursor-pointer">
+                Filter Literature Catalog to Selection →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="empirical-diagnostics" class="space-y-6">
+      <div class="space-y-2">
+        <div class="text-xs font-mono-code uppercase tracking-wider text-[#B85D3B]">02 • Quantitative Evidence &amp; Timeline</div>
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E242B]">
+          Empirical Reality Check &amp; 13-Year Methodological Shift
+        </h2>
+        <p class="text-sm sm:text-base text-[#454F5B] max-w-4xl leading-relaxed">
+          Quantitative benchmarks from 2025–2026 reveal a stark gap between surface visual smoothness and physical law adherence. Use the interactive controls below to inspect frontier pass rates across causal, perceptual, and latent audits, examine the 2013–2026 growth of verification paradigms, and compare architectural trade-offs in latent parameter identifiability and safety filter conservatism.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif-display text-lg sm:text-xl font-bold text-[#1E242B]">
+                Frontier World Model Verification Scores (%)
+              </h3>
+              <span class="text-[11px] font-mono-code px-2 py-0.5 rounded bg-[#FDF3EE] text-[#B85D3B]">Empirical Collapse</span>
+            </div>
+            <p class="text-xs text-[#525D6B]">
+              Compare top reported frontier model scores against physical baselines across landmark 2025–2026 evaluations. Select a diagnostic focus:
+            </p>
+            <div id="gap-chart-tabs" class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" data-group="all" class="gap-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F5C6E] text-white cursor-pointer">All Core Audits</button>
+              <button type="button" data-group="causal" class="gap-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">Counterfactual (P2)</button>
+              <button type="button" data-group="realism" class="gap-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">Visual &amp; VoE (P1/P4)</button>
+              <button type="button" data-group="critics" class="gap-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">Critics &amp; Probes (P3)</button>
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="empiricalGapChart"></canvas>
+          </div>
+
+          <div id="gap-chart-takeaway" class="bg-[#FAF8F5] border border-[#E6E2D8] rounded-lg p-3 text-xs text-[#3B4450] leading-relaxed">
+            <strong>Key Takeaway:</strong> Even late-2026 frontier generators produce human-identifiable glitches in 83.3% of exocentric clips (leaving just 16.7% glitch-free) and reproduce only 1.9% of required physical change under hidden parameter edits (mass, stiffness, density, flow rate) in <em>PhyCoVE</em>.
+          </div>
+        </div>
+
+        <div class="bg-white border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif-display text-lg sm:text-xl font-bold text-[#1E242B]">
+                Research Trajectory (2013–2026)
+              </h3>
+              <span class="text-[11px] font-mono-code px-2 py-0.5 rounded bg-[#EBF4F6] text-[#0F5C6E]">226 Works</span>
+            </div>
+            <p class="text-xs text-[#525D6B]">
+              Publication surge from early intuitive-physics and formal-control foundations (2013–2023) to the 2024–2026 verification specialization wave:
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" id="timeline-by-paradigm" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F5C6E] text-white cursor-pointer">Group by Paradigm (P1–P7)</button>
+              <button type="button" id="timeline-by-domain" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">Group by Domain (D1–D7)</button>
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="timelineChart"></canvas>
+          </div>
+
+          <div id="timeline-takeaway" class="bg-[#FAF8F5] border border-[#E6E2D8] rounded-lg p-3 text-xs text-[#3B4450] leading-relaxed">
+            <strong>Historical Shift:</strong> While 2024–2025 centered on perceptual video benchmarks (P1/P3), 2026 saw explosive growth in counterfactual interventions (P2), neuro-symbolic repair loops (P5), closed-loop policy suites (P6), and conformal/Lean safety verification (P7).
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="text-xs font-mono-code uppercase tracking-wider text-[#0F5C6E]">Interactive Diagnostic Lab</div>
+            <h3 class="font-serif-display text-xl font-bold text-[#1E242B]">
+              Latent Representation &amp; Safety Verification Trade-Offs
+            </h3>
+            <p class="text-xs sm:text-sm text-[#454F5B] leading-relaxed">
+              Recent 2026 mechanistic studies prove that how a latent world model is trained dictates both what physical parameters it can identify and how conservatively a safety filter must behave. Switch between two landmark 2026 experiments:
+            </p>
+            <div class="space-y-2 pt-1">
+              <button type="button" id="diag-mode-identifiability" class="w-full text-left p-3 rounded-xl border-2 border-[#0F5C6E] bg-[#EBF4F6]/60 transition-all cursor-pointer">
+                <div class="text-xs font-bold text-[#0F5C6E]">Experiment A: Physical Parameter Recoverability (R²)</div>
+                <div class="text-[11px] text-[#3B4450] mt-0.5"><em>What Can Latent World Models Know?</em> (Jul 2026) — Single-step visual JEPA vs. Cross-modal multi-horizon JEPA vs. Raw sensor certificate.</div>
+              </button>
+              <button type="button" id="diag-mode-safety" class="w-full text-left p-3 rounded-xl border border-[#E6E2D8] bg-[#FAF8F5] hover:border-[#C8C1B4] transition-all cursor-pointer">
+                <div class="text-xs font-bold text-[#1E242B]">Experiment B: Conformal Safety Filter Conservatism (%)</div>
+                <div class="text-[11px] text-[#525D6B] mt-0.5"><em>Measuring the Conservatism of Latent Safety Filters</em> (Nov 2026) — Planner latent (z_l) vs. Dedicated safety encoder (z_s) in PointMaze (δ = 0.02).</div>
+              </button>
+            </div>
+            <div id="diag-detail-box" class="bg-[#FAF8F5] border border-[#E6E2D8] rounded-lg p-3 text-xs text-[#3B4450] leading-relaxed">
+              <strong>Lazy Equilibrium Exposed:</strong> Single-step visual JEPA discards visible position (R² = 0.04) and tactile stiffness as input-only (R² = −0.02). Adding cross-modal targets and multi-horizon heads lifts position recoverability to R² = 0.98 and stiffness to R² = 0.57, though slow drag remains bottlenecked (R² = 0.13 vs. 0.89 certificate).
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="chart-container">
+              <canvas id="diagnosticLabChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="literature-explorer" class="space-y-6">
+      <div class="space-y-2">
+        <div class="text-xs font-mono-code uppercase tracking-wider text-[#0F5C6E]">03 • Complete Interactive Bibliography</div>
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E242B]">
+          Explore All 226 Cataloged Research Works &amp; Surveys
+        </h2>
+        <p class="text-sm sm:text-base text-[#454F5B] max-w-4xl leading-relaxed">
+          Search and filter the complete reverse-chronological research corpus (December 2026 back to October 2013). Every entry includes direct links to arXiv, OpenReview, CVF, PMLR, or publisher pages alongside venue status, domain classification, paradigm tags, and key empirical findings.
+        </p>
+      </div>
+
+      <div class="bg-white border border-[#E6E2D8] rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-5 relative">
+            <label for="search-input" class="sr-only">Search papers, models, benchmarks, or findings</label>
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7685] text-sm">⌕</span>
+            <input id="search-input" type="text" placeholder="Search title, model (V-JEPA, Sora, Cosmos), metric, or arXiv ID..." class="w-full pl-9 pr-8 py-2.5 text-sm bg-[#FAF8F5] border border-[#DCD6C8] rounded-xl focus:outline-none focus:border-[#0F5C6E] focus:bg-white transition-colors" />
+            <button id="clear-search-btn" type="button" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#6B7685] hover:text-[#1E242B] cursor-pointer">✕</button>
+          </div>
+
+          <div class="md:col-span-3">
+            <label for="domain-select" class="sr-only">Filter by World Model Domain</label>
+            <select id="domain-select" class="w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#DCD6C8] rounded-xl focus:outline-none focus:border-[#0F5C6E] cursor-pointer">
+              <option value="ALL">All Domains (D1–D7 + Surveys)</option>
+              <option value="D1">D1: Video Generative WMs (85)</option>
+              <option value="D2">D2: Latent Predictive / JEPA / Dreamer (26)</option>
+              <option value="D3">D3: Embodied &amp; Robotic Manipulation (25)</option>
+              <option value="D4">D4: Autonomous Driving &amp; Traffic (12)</option>
+              <option value="D5">D5: 3D/4D &amp; Gaussian Scene WMs (14)</option>
+              <option value="D6">D6: Formal Control &amp; Axiomatic WMs (25)</option>
+              <option value="D7">D7: Cognitive &amp; Graph Base Works (23)</option>
+              <option value="SURVEY">Cross-Domain Surveys &amp; Meta-Audits (10)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="era-select" class="sr-only">Filter by Time Era</label>
+            <select id="era-select" class="w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#DCD6C8] rounded-xl focus:outline-none focus:border-[#0F5C6E] cursor-pointer">
+              <option value="ALL">All Eras (2013–2026)</option>
+              <option value="2026-H2">Late 2026 (Jul–Dec)</option>
+              <option value="2026-H1">Early 2026 (Jan–Jun)</option>
+              <option value="2025">2025 Wave</option>
+              <option value="2024">2024 Surge</option>
+              <option value="BASE">2013–2023 Base Works</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="sort-select" class="sr-only">Sort Order</label>
+            <select id="sort-select" class="w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#DCD6C8] rounded-xl focus:outline-none focus:border-[#0F5C6E] cursor-pointer">
+              <option value="DESC">Newest First (2026 → 2013)</option>
+              <option value="ASC">Oldest First (2013 → 2026)</option>
+              <option value="DOMAIN">By Domain (D1 → Surveys)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div id="paradigm-pill-bar" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-paradigm="ALL" class="p-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0F5C6E] text-white cursor-pointer">All Paradigms</button>
+            <button type="button" data-paradigm="P1" class="p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">P1 Measurement/Laws</button>
+            <button type="button" data-paradigm="P2" class="p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">P2 Counterfactual</button>
+            <button type="button" data-paradigm="P3" class="p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">P3 Critics/VLMs</button>
+            <button type="button" data-paradigm="P4" class="p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">P4 VoE/Probing</button>
+            <button type="button" data-paradigm="P5" class="p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">P5 Neuro-Symbolic</button>
+            <button type="button" data-paradigm="P6" class="p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">P6 Closed-Loop</button>
+            <button type="button" data-paradigm="P7" class="p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer">P7 Formal/Safety</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="venue-select" aria-label="Filter by Venue Type" class="px-2.5 py-1 text-xs bg-[#FAF8F5] border border-[#DCD6C8] rounded-lg focus:outline-none focus:border-[#0F5C6E] cursor-pointer">
+              <option value="ALL">All Venues</option>
+              <option value="PEER">Peer-Reviewed Conferences/Journals</option>
+              <option value="PREPRINT">Preprints &amp; Tech Releases</option>
+            </select>
+            <div class="inline-flex rounded-lg border border-[#DCD6C8] bg-[#FAF8F5] p-0.5 text-xs">
+              <button type="button" id="view-cards-btn" class="px-2.5 py-1 rounded-md font-semibold bg-white text-[#0F5C6E] shadow-xs cursor-pointer">Cards</button>
+              <button type="button" id="view-table-btn" class="px-2.5 py-1 rounded-md font-medium text-[#525D6B] hover:text-[#1E242B] cursor-pointer">Table</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#ECE8DF] text-xs">
+          <div class="flex items-center gap-2">
+            <span id="results-counter" class="font-semibold text-[#1E242B]">Showing 24 of 226 works</span>
+            <span id="active-filter-tags" class="text-[#0F5C6E] font-mono-code"></span>
+          </div>
+          <button type="button" id="reset-all-filters" class="px-2.5 py-1 rounded-md bg-[#FDF3EE] text-[#B85D3B] font-semibold hover:bg-[#F9E4DA] transition-colors cursor-pointer">
+            Reset All Filters
+          </button>
+        </div>
+      </div>
+
+      <div id="catalog-container" class="space-y-3"></div>
+
+      <div id="pagination-controls" class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button type="button" id="load-more-btn" class="px-5 py-2.5 rounded-xl bg-white border border-[#DCD6C8] text-sm font-semibold text-[#0F5C6E] hover:bg-[#EBF4F6] transition-colors cursor-pointer">
+          Load More Works
+        </button>
+        <button type="button" id="show-all-btn" class="px-5 py-2.5 rounded-xl bg-[#0F5C6E] text-sm font-semibold text-white hover:bg-[#0B4755] transition-colors cursor-pointer">
+          Show All Matching Works
+        </button>
+      </div>
+    </section>
+
+    <section id="architectural-synthesis" class="space-y-6">
+      <div class="space-y-2">
+        <div class="text-xs font-mono-code uppercase tracking-wider text-[#0F5C6E]">04 • Converging Research Principles</div>
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#1E242B]">
+          Synthesis: Four Structural Realities Shaping Physical AI Verification
+        </h2>
+        <p class="text-sm sm:text-base text-[#454F5B] max-w-4xl leading-relaxed">
+          Synthesizing across all seven World Model Domains and seven Verification Paradigms yields four structural takeaways and actionable engineering prescriptions for building verifiable physical world models.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <article class="bg-white border border-[#E6E2D8] rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono-code font-semibold px-2.5 py-1 rounded bg-[#FDF3EE] text-[#B85D3B]">Principle 01</span>
+            <span class="text-lg text-[#B85D3B]">⇄</span>
+          </div>
+          <h3 class="font-serif-display text-xl font-bold text-[#1E242B]">
+            Three-Way Dissociation Across Evaluation Axes
+          </h3>
+          <p class="text-sm text-[#454F5B] leading-relaxed">
+            Perceptual realism, latent linear decodability, and causal executability dissociate in every direction. High visual quality does not imply Newtonian compliance (<em>Physics-IQ</em>, <em>Morpheus</em>, <em>Physion-Eval</em>); high linear probe accuracy for a latent variable does not guarantee the predictor uses it during rollout (<em>What Can Latent World Models Know?</em>, <em>JEPA-x</em>); and plausible open-loop rollouts do not predict closed-loop robotic or driving success (<em>World-in-World</em>, <em>DriveArena</em>, <em>Dream.exe</em>).
+          </p>
+          <div class="pt-2 border-t border-[#ECE8DF] text-xs font-medium text-[#0F5C6E]">
+            Prescription: Combine at least two orthogonal axes—pair measurement/intervention tests (P1/P2) with closed-loop executability or formal safety bounds (P6/P7).
+          </div>
+        </article>
+
+        <article class="bg-white border border-[#E6E2D8] rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono-code font-semibold px-2.5 py-1 rounded bg-[#F3F0F8] text-[#56457A]">Principle 02</span>
+            <span class="text-lg text-[#56457A]">⚖</span>
+          </div>
+          <h3 class="font-serif-display text-xl font-bold text-[#1E242B]">
+            VLM Judges Require Calibration, 3D Grounding, or Logic Compilation
+          </h3>
+          <p class="text-sm text-[#454F5B] leading-relaxed">
+            While calibrated open critics like <em>PhyJudge-9B</em> (3.3% bias vs. 16.6% for Gemini-3.1-Pro) and RL-trained <em>PhyCritic</em> outperform generic VLMs, 2026 audits exposed VLM gameability, divergent per-judge taxonomies, hallucinated rationales, and video-mode blindness to errors detected in single frames (<em>PhysicalRealismBench-U</em>).
+          </p>
+          <div class="pt-2 border-t border-[#ECE8DF] text-xs font-medium text-[#0F5C6E]">
+            Prescription: Bypass pure text-mediated scoring via 3D point trajectories (<em>3DSPA</em>, <em>RoboProbe</em>), frozen spatio-temporal encoders (<em>PhyProbe</em>), or temporal-logic compilers (<em>FVScore</em>).
+          </div>
+        </article>
+
+        <article class="bg-white border border-[#E6E2D8] rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono-code font-semibold px-2.5 py-1 rounded bg-[#EBF4F6] text-[#0F5C6E]">Principle 03</span>
+            <span class="text-lg text-[#0F5C6E]">⬡</span>
+          </div>
+          <h3 class="font-serif-display text-xl font-bold text-[#1E242B]">
+            Scale Buys Interpolation; Physical Structure Buys Certified Horizons
+          </h3>
+          <p class="text-sm text-[#454F5B] leading-relaxed">
+            Scaling unconstrained pixel generators or single-step predictors drives in-distribution error down while leaving out-of-distribution physics at memorization levels (<em>Kang et al.</em>). Conversely, distinct structural commitments govern distinct verification axes: conservation stabilizes rollouts, factoring supports counterfactuals, equivariance yields certified horizons, and dedicated safety encoders cut filter conservatism.
+          </p>
+          <div class="pt-2 border-t border-[#ECE8DF] text-xs font-medium text-[#0F5C6E]">
+            Prescription: Enforce symplectic/port-Hamiltonian invariants, action-factored dynamics, and disentangled safety encoders at architecture design time.
+          </div>
+        </article>
+
+        <article class="bg-white border border-[#E6E2D8] rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono-code font-semibold px-2.5 py-1 rounded bg-[#F7EFF2] text-[#7D354D]">Principle 04</span>
+            <span class="text-lg text-[#7D354D]">🛡</span>
+          </div>
+          <h3 class="font-serif-display text-xl font-bold text-[#1E242B]">
+            Closing the Pixel-to-Formal Verification Gap
+          </h3>
+          <p class="text-sm text-[#454F5B] leading-relaxed">
+            Formal reachability analyzers (<em>Parallel Differentiable Reachability</em>, <em>GoTube</em>, <em>Verisig 2.0</em>) and theorem-proved architectural constraints (<em>Proof-Carrying Neural Dynamics</em> in Lean) provide mathematical soundness only over low-dimensional state vectors or structured Koopman spaces, whereas foundation video models operate on high-dimensional visual manifolds.
+          </p>
+          <div class="pt-2 border-t border-[#ECE8DF] text-xs font-medium text-[#0F5C6E]">
+            Prescription: Bridge visual world models and formal safety via conformal latent shields (<em>CS-WAM</em>), event-verified feature predictors (<em>EV-WM</em>), and probabilistic model checking (<em>NeuS-V</em>).
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#E6E2D8] bg-white mt-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7685]">
+      <div>
+        <strong>Physics Verification Over World Models (2026–2013)</strong> • Interactive Research Atlas covering 216 primary papers &amp; 10 cross-domain surveys.
+      </div>
+      <div class="font-mono-code">
+        7 Domains × 7 Paradigms • Canvas &amp; HTML/CSS Architecture
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const DOMAINS = [
+      { id: "D1", short: "D1: Video Generative", name: "Domain 1: Video Generative World Models", icon: "🎬", desc: "Pixel-space and latent-video diffusion or autoregressive generators (Sora, Wan2.1/2.2, Cosmos-Predict, CogVideoX, LTX-Video)." },
+      { id: "D2", short: "D2: Latent Predictive", name: "Domain 2: Latent Predictive & Self-Supervised WMs", icon: "🧠", desc: "Joint-Embedding Predictive Architectures (V-JEPA/2), RSSMs (Dreamer), and Koopman latent dynamics." },
+      { id: "D3", short: "D3: Embodied & Robotics", name: "Domain 3: Embodied & Robotic Manipulation WMs", icon: "🤖", desc: "Action-conditioned manipulation simulators, robotic plausibility probes, and closed-loop policy evaluators." },
+      { id: "D4", short: "D4: Autonomous Driving", name: "Domain 4: Autonomous Driving & Multi-Agent Traffic", icon: "🚗", desc: "Ego-vehicle dynamics, multi-agent collision reactivity, 4D occupancy forecasting, and conformal/Neural-ODE safety." },
+      { id: "D5", short: "D5: 3D/4D & Gaussian", name: "Domain 5: 3D, 4D & Physics-Integrated Scene WMs", icon: "🧊", desc: "3D/4D Gaussian Splatting, NeRFs, and differentiable continuum MPM / spring-mass scene simulators." },
+      { id: "D6", short: "D6: Formal & Axiomatic", name: "Domain 6: Continuous Neural Dynamics, Formal & Axiomatic", icon: "∑", desc: "Neural ODEs, Taylor/CROWN reachability, Lean-verified Koopman bottlenecks, CBF/Lyapunov, HNN/LNN, and RLAWM." },
+      { id: "D7", short: "D7: Cognitive & Graph Base", name: "Domain 7: Foundational Cognitive & Graph Base Works (2023–2013)", icon: "🏛", desc: "Intuitive Physics Engine, Galileo, Interaction Networks, GNS, MeshGraphNets, CLEVRER, Physion, and PLATO." },
+      { id: "SURVEY", short: "Cross-Domain Surveys", name: "Cross-Domain Surveys & Meta-Audits (2026–2023)", icon: "📚", desc: "Ten cross-domain surveys and tutorials synthesizing architectures, benchmarks, simulator gaps, and safe control." }
+    ];
+
+    const PARADIGMS = [
+      {
+        id: "P1",
+        short: "P1: Measurement & Laws",
+        name: "P1: Measurement- & Law-Grounded Verification",
+        badgeClass: "bg-[#EBF4F6] text-[#0F5C6E]",
+        mechanism: "Compares extracted trajectories, 3D/6-DoF poses, conservation invariants, or governing ODE/PDE fits against real lab sensors, physics simulators, or closed-form laws.",
+        lineage: "World Models' Last Exam (2026), VehDyn (2026), GAUGE (2026), Apple-π (2026) ← Physics-IQ (2025), Kang et al. (2024), Physics 101 (2016)",
+        blindspots: "Often restricted to controlled cameras or rigid-body domains; object-tracker noise can corrupt extracted kinematics."
+      },
+      {
+        id: "P2",
+        short: "P2: Counterfactual & Causal",
+        name: "P2: Counterfactual & Causal Interventions",
+        badgeClass: "bg-[#FDF3EE] text-[#A44A2A]",
+        mechanism: "Alters one physical variable (mass, friction, geometry, obstacle, action) or reverses time while withholding outcome prompts to verify physically required divergence.",
+        lineage: "PhyCoVE (2026), SciWorldBench (2026), CausalCascade (2026), What-If World (2026) ← ComPhy (2022), CoPhy (2020), CLEVRER (2020)",
+        blindspots: "Synthetic counterfactuals face sim-to-real gaps; real paired physical interventions are costly to record."
+      },
+      {
+        id: "P3",
+        short: "P3: Critics & VLM Judges",
+        name: "P3: Learned Critics, VLM Judges & Rewards",
+        badgeClass: "bg-[#F3F0F8] text-[#56457A]",
+        mechanism: "Employs fine-tuned VLMs, human-calibrated rubrics, RL critics, or frozen-encoder scoring heads to grade and localize physical violations.",
+        lineage: "MotionInsight (2026), PhyProbe (2026), PhyGround (2026), PhyCritic (2026) ← VideoPhy-2 (2025), WorldModelBench (2025), VideoPhy (2024)",
+        blindspots: "VLM gameability, video-vs-image blindness, model-specific taxonomies, and hallucinated causal rationales."
+      },
+      {
+        id: "P4",
+        short: "P4: VoE & Probing",
+        name: "P4: VoE Surprise, Likelihood & Probing",
+        badgeClass: "bg-[#EEF5F0] text-[#2B6443]",
+        mechanism: "Tests implicit physical knowledge via possible-vs-impossible prediction surprise (VoE), diffusion likelihood preference, or linear/attentive probes of activations.",
+        lineage: "Localized VoE (2026), Tracking ≠ Permanence (2026), Activations (2026), Latent Identifiability (2026) ← IntPhys 2 (2025), InfLevel (2022), IntPhys (2018)",
+        blindspots: "Global surprise misses localized glitches; linear decodability dissociates from actual rollout usage."
+      },
+      {
+        id: "P5",
+        short: "P5: Neuro-Symbolic Loops",
+        name: "P5: Neuro-Symbolic, Logic Specs & Agentic Loops",
+        badgeClass: "bg-[#FCF6E8] text-[#8A6116]",
+        mechanism: "Compiles explicit/implicit physical propositions into temporal logic, formal event checks, or executable simulator code inside generate-verify-repair loops.",
+        lineage: "Simulate, Render, Measure (2026), PhysMend (2026), FVScore (2026), VeriPhy (2026), EV-WM (2026) ← PhyT2V (2025), NeuS-V (2025)",
+        blindspots: "High inference compute cost; brittle perceptual grounding when translating pixels to symbolic predicates."
+      },
+      {
+        id: "P6",
+        short: "P6: Closed-Loop Utility",
+        name: "P6: Closed-Loop Executability & Functional Utility",
+        badgeClass: "bg-[#EEF2F8] text-[#2F4E7A]",
+        mechanism: "Tests whether dreamed plans or videos convert into executable actions that succeed in physics simulators or real robots and preserve policy rankings.",
+        lineage: "WorldOlympiad 2.0 (2026), GigaWorld-1 (2026), Dream.exe (2026), WorldArena 2.0 (2026) ← World-in-World (2025), DriveArena (2025), WorldSimBench (2024)",
+        blindspots: "Conflates world-model physics errors with inverse-dynamics or policy-planner limitations unless decoupled."
+      },
+      {
+        id: "P7",
+        short: "P7: Formal & Conformal",
+        name: "P7: Formal Reachability, Certificates & Conformal Safety",
+        badgeClass: "bg-[#F7EFF2] text-[#7D354D]",
+        mechanism: "Certifies trajectory tubes, stability, invariance, or distribution-free risk bounds via Taylor flowpipes, CROWN bounds, Lean proofs, CBF/Lyapunov, or conformal prediction.",
+        lineage: "CS-WAM (2026), Lean Koopman (2026), Parallel Differentiable Reachability (2026), Latent Safety Filters (2026) ← GoTube (2022), Verisig 2.0 (2021), ReachNN (2019)",
+        blindspots: "Dimensionality bottleneck on raw pixels; state-aliasing causes high filter conservatism if safety latents are not separated."
+      }
+    ];
+
+    const PAPERS = [
+      { title: "Simulate, Render, Measure: A Video Generation Agent That Measures Its Own Physics", url: "https://arxiv.org/html/2612.03471v1", date: "Dec 2026", sortKey: 20261205, era: "2026-H2", domain: "D1", paradigms: ["P5", "P1"], venue: "Preprint (arXiv:2612.03471)", peer: false, desc: "Pairs a video generation agent with the PhysSpec suite (600 rigid-body tasks) so the agent simulates, renders, runs an independent physical measurer on its own outputs, and re-renders clips that fail physical checks." },
+      { title: "CS-WAM: Conformal Safety-Shielded Latent World-Action Models for Real-Time Out-of-Distribution Autonomous Driving", url: "https://arxiv.org/html/2612.07204v1", date: "Dec 2026", sortKey: 20261204, era: "2026-H2", domain: "D4", paradigms: ["P7"], venue: "Preprint (arXiv:2612.07204)", peer: false, desc: "Couples a latent world-action autonomous driving model with conformal prediction safety shielding for real-time OOD safety verification." },
+      { title: "Formal Verification of Neural ODE for Safety Evaluation in Autonomous Vehicles", url: "https://arxiv.org/html/2612.06821v1", date: "Dec 2026", sortKey: 20261203, era: "2026-H2", domain: "D4", paradigms: ["P7"], venue: "Preprint (arXiv:2612.06821)", peer: false, desc: "Applies formal continuous-time safety verification to Neural ODE vehicle dynamics models for autonomous vehicle safety evaluation." },
+      { title: "C-PHAST: Compositional Port-Hamiltonian World Models", url: "https://arxiv.org/html/2612.03677", date: "Dec 2026", sortKey: 20261202, era: "2026-H2", domain: "D6", paradigms: ["P1"], venue: "Preprint (arXiv:2612.03677)", peer: false, desc: "Compositional port-Hamiltonian world model structuring multi-subsystem dynamics through physically consistent energy-exchange architecture." },
+      { title: "PhysMend: Verification-Guided Program Refinement for Physics-Aware Video Generation", url: "https://arxiv.org/html/2611.32821v1", date: "Nov 2026", sortKey: 20261112, era: "2026-H2", domain: "D1", paradigms: ["P5", "P3"], venue: "Preprint (arXiv:2611.32821)", peer: false, desc: "Verification-guided program-refinement pipeline combining a hybrid verifier (VLM-based semantic event judgments paired with direct physical consistency checks) to iteratively mend physics-aware video generation." },
+      { title: "FVScore: Specification-Driven Neuro-Symbolic Video Evaluation", url: "https://arxiv.org/html/2611.22673", date: "Nov 2026", sortKey: 20261111, era: "2026-H2", domain: "D1", paradigms: ["P5"], venue: "Preprint (arXiv:2611.22673)", peer: false, desc: "Dynamically compiles prompts and video observations into explicit and implicit temporal-logic propositions verified via specialized tools and Perception-Aware Calibration (+26% physical commonsense human correlation, +44% video-audio sync)." },
+      { title: "PhyCoVE: Benchmarking Physical Counterfactual Video Editing across Diverse Material Dynamics", url: "https://arxiv.org/html/2611.29184", date: "Nov 2026", sortKey: 20261110, era: "2026-H2", domain: "D1", paradigms: ["P2", "P1"], venue: "Preprint (arXiv:2611.29184)", peer: false, desc: "533 counterfactual edit cases across 110 source videos (rigid, elastic, fluid) with object removal/insertion and parameter edits (mass, friction, stiffness, density, flow rate). Best model achieves only CF = 0.134 overall (~1/7 of physical change) and CF = 0.019 on parameter edits." },
+      { title: "SciWorldBench: Do Video World Models Really Understand Scientific Experiments?", url: "https://arxiv.org/html/2611.20899v1", date: "Nov 2026", sortKey: 20261109, era: "2026-H2", domain: "D1", paradigms: ["P2", "P3"], venue: "Preprint (arXiv:2611.20899)", peer: false, desc: "222 paired scientific experiments across 8 categories fixing the setup and varying one condition under outcome-withheld prompts. Across 10 TI2V models, highest Paired Accuracy is 24.8%." },
+      { title: "Probing Where Surprise Happens: Localized Violation-of-Expectation Evaluation of Video World Models", url: "https://arxiv.org/abs/2611.18979", date: "Nov 2026", sortKey: 20261108, era: "2026-H2", domain: "D2", paradigms: ["P4"], venue: "Preprint (arXiv:2611.18979)", peer: false, desc: "Establishes localized VoE diagnostics across IntPhys 1, InfLevel, and GRASP for V-JEPA models, showing global prediction errors do not necessarily reflect the spatiotemporal evidence of physical violations." },
+      { title: "Where Structure Enters a World Model: From Predictive Fit to Physical Rollout", url: "https://arxiv.org/html/2611.27149", date: "Nov 2026", sortKey: 20261107, era: "2026-H2", domain: "D2", paradigms: ["P1"], venue: "Preprint (arXiv:2611.27149)", peer: false, desc: "Audits four structural interventions (conservation supervision, relative geometry, temporal consistency, learned mechanics) across visual JEPA models and orbital transformers, showing accurate short-term fit does not guarantee stable rollouts." },
+      { title: "Counterfactual World Models: JEPAs That Reason About \"What If\"", url: "https://arxiv.org/html/2611.24778", date: "Nov 2026", sortKey: 20261106, era: "2026-H2", domain: "D2", paradigms: ["P2"], venue: "Preprint (arXiv:2611.24778)", peer: false, desc: "Extends JEPA world models (Balestriero, LeCun, Varaku) to counterfactual inference by contrasting factual post-action observations against alternative actions under Newtonian/Lagrangian separate-force structure." },
+      { title: "Measuring the Conservatism of Latent Safety Filters for World Models", url: "https://arxiv.org/html/2611.23685v1", date: "Nov 2026", sortKey: 20261105, era: "2026-H2", domain: "D2", paradigms: ["P7"], venue: "Preprint (arXiv:2611.23685)", peer: false, desc: "Proves encoder state-aliasing (D0) lower-bounds safe-action refusals. At δ = 0.02 in visual PointMaze, planner latents (D0 = 0.96–0.97) refuse 30.2% of safe actions and accept 15.3% of hazards, vs. 16.1% refusals and 2.9% hazards with a separate safety encoder z_s (D0 = 0.44–0.46)." },
+      { title: "WorldOlympiad 2.0: Evaluating Embodied World Models with a Self-Evolving Agent Harness and Continuous Action Evaluation", url: "https://arxiv.org/html/2611.41757", date: "Nov 2026", sortKey: 20261104, era: "2026-H2", domain: "D3", paradigms: ["P6", "P1"], venue: "Preprint (arXiv:2611.41757)", peer: false, desc: "Upgrades WorldOlympiad 1.0 from static discrete benchmarks to a self-evolving agent harness with continuous action evaluation across physical faithfulness, geometric consistency, and interaction." },
+      { title: "WorldPhy: Benchmarking Fine-Grained Physical Plausibility of World Models in Robotics", url: "https://arxiv.org/abs/2611.34130", date: "Nov 2026", sortKey: 20261103, era: "2026-H2", domain: "D3", paradigms: ["P1", "P3"], venue: "Preprint (arXiv:2611.34130)", peer: false, desc: "300 manipulation tasks auditing kinematic constraints, penetration, and contact dynamics; trains WorldPhyReward on >12K human labels across 6 physical dimensions + instruction following." },
+      { title: "RoboProbe: Benchmarking Physical Plausibility of Robot World Models", url: "https://arxiv.org/pdf/2611.32152", date: "Nov 2026", sortKey: 20261102, era: "2026-H2", domain: "D3", paradigms: ["P1"], venue: "Preprint (arXiv:2611.32152)", peer: false, desc: "Direct visual-evidence measurement suite localizing five physical violation types (including contact and solidity) to specific frames; achieves 0.894 average AUROC, outperforming Gemini 4 Argon on all five categories." },
+      { title: "World Models' Last Exam in Physics", url: "https://arxiv.org/abs/2610.08791", date: "Oct 2026", sortKey: 20261015, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2610.08791)", peer: false, desc: "Measurement-based benchmark comprising 40 controlled physical tasks spanning classical mechanics and related domains to objectively quantify physical consistency beyond visual smoothness." },
+      { title: "PhysWorldBench: Benchmarking Video Generators as Physical World Simulators", url: "https://neurips.cc/virtual/2026/175851", date: "Oct 2026", sortKey: 20261014, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "NeurIPS 2026 (E&D Track & WM PAI Workshop)", peer: true, desc: "Distinct from Gu et al.'s ICLR 2026 PhyWorldBench; grounds evaluation in objective physical measurements (including buoyancy-driven bubble dynamics) to eliminate VLM-induced biases." },
+      { title: "GeoFlip: Benchmarking Geometry-Sensitive Physics in Video Generation", url: "https://arxiv.org/html/2610.42002v1", date: "Oct 2026", sortKey: 20261013, era: "2026-H2", domain: "D1", paradigms: ["P2"], venue: "Preprint (arXiv:2610.42002)", peer: false, desc: "Evaluates whether video generators capture sharp qualitative physical outcome flips induced by controlled geometric changes in initial scene layouts." },
+      { title: "InfiniteWorld: Separating Visual Evidence from Familiar Physics", url: "https://arxiv.org/abs/2610.33777", date: "Oct 2026", sortKey: 20261012, era: "2026-H2", domain: "D1", paradigms: ["P2"], venue: "Preprint (arXiv:2610.33777)", peer: false, desc: "Separates genuine visual-evidence physical reasoning from memorized everyday priors by evaluating scenarios where visual cues deliberately depart from default familiar physics." },
+      { title: "A Plausible Future Is Not a Causal Future (CausalCascade): Can Video Models Generate How the World Unfolds?", url: "https://arxiv.org/abs/2610.15562", date: "Oct 2026", sortKey: 20261011, era: "2026-H2", domain: "D1", paradigms: ["P2", "P1"], venue: "Preprint (arXiv:2610.15562)", peer: false, desc: "Introduces CausalCascade (50 event-rich Blender scenes containing 954 rigid bodies with structured causal event graphs and controlled interventions) to evaluate multi-stage causal cascades." },
+      { title: "PhysicsLENS: Diagnosing Physical Property Blindness in Video Generation Models", url: "https://arxiv.org/abs/2610.01162", date: "Oct 2026", sortKey: 20261010, era: "2026-H2", domain: "D1", paradigms: ["P2"], venue: "Preprint (arXiv:2610.01162)", peer: false, desc: "Uses matched scenario pairs (80 observable scenarios across gravity, momentum, friction, deformation, fluid, and causality) to diagnose physical property blindness beneath visually plausible frames." },
+      { title: "PhyMetric: Diagnosing Physical Plausibility in Text-to-Video Generation via Scene-Level QA", url: "https://arxiv.org/html/2610.19823v1", date: "Oct 2026", sortKey: 20261009, era: "2026-H2", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2610.19823)", peer: false, desc: "Diagnoses physical plausibility in T2V world models via structured scene-level visual question answering rather than holistic scalar grading." },
+      { title: "Does Physics Live in the Activations? Localizing Physical Quantities in Video Diffusion Models", url: "https://arxiv.org/abs/2610.03154", date: "Oct 2026", sortKey: 20261008, era: "2026-H2", domain: "D1", paradigms: ["P4"], venue: "Preprint (arXiv:2610.03154)", peer: false, desc: "Probes frozen video DiT residual streams down to −40 dB; finds speed, direction, momentum, and gravity are constructed in early-mid denoising layers, localized in 1–2% on-object ROI tokens, and work as steering vectors." },
+      { title: "Tracking Is Not Permanence: What Video World Models Keep of a Hidden Object", url: "https://arxiv.org/html/2610.07355v1", date: "Oct 2026", sortKey: 20261007, era: "2026-H2", domain: "D2", paradigms: ["P4"], venue: "Preprint (arXiv:2610.07355)", peer: false, desc: "Under dense context, released V-JEPA 2 predictors flip a moving hidden object to absent by 0.27 s (ViT-H P(present) 0.92 → 0.00) despite scoring 84.2% on IntPhys-2019; temporally-partial mask training extends permanence to 1.1 s." },
+      { title: "LeHami: Symplectic Latent Dynamics for World Models", url: "https://arxiv.org/html/2610.15267v1", date: "Oct 2026", sortKey: 20261006, era: "2026-H2", domain: "D2", paradigms: ["P1"], venue: "Preprint (arXiv:2610.15267)", peer: false, desc: "Introduces symplectic latent dynamics into JEPA-style world models to maintain phase-space physical invariants over long horizons." },
+      { title: "RoboJudge: Multimodal Language Models as Judges for Embodied Video Generation", url: "https://arxiv.org/abs/2610.27782", date: "Oct 2026", sortKey: 20261005, era: "2026-H2", domain: "D3", paradigms: ["P3"], venue: "Preprint (arXiv:2610.27782)", peer: false, desc: "Introduces RoboJudge-Bench and RoboJudge-9B (supervised + RL training) to grade embodied manipulation video world models on Physical Adherence and Instruction Alignment." },
+      { title: "GaussianBench: Physics-Fidelity Evaluation for Gaussian Scene Representations", url: "https://arxiv.org/abs/2610.10554", date: "Oct 2026", sortKey: 20261004, era: "2026-H2", domain: "D5", paradigms: ["P1"], venue: "Preprint (arXiv:2610.10554)", peer: false, desc: "Dedicated benchmark evaluating physical fidelity specifically for dynamic 3D/4D Gaussian Splatting scene representations." },
+      { title: "Axiomatic World Modeling for Physics Reasoning (RLAWM)", url: "https://arxiv.org/abs/2610.24519", date: "Oct 2026", sortKey: 20261003, era: "2026-H2", domain: "D6", paradigms: ["P5", "P1"], venue: "NeurIPS 2026", peer: true, desc: "Formalizes physical worlds via explicit axioms (conservation laws of energy and momentum plus problem constraints) rather than raw trajectories; uses RL to penalize divergence from true physical axioms." },
+      { title: "Reading, Writing, Sharing, and Interacting with the World through Video: A Survey Toward Unified Video World Models", url: "https://arxiv.org/html/2610.31668v2", date: "Oct 2026", sortKey: 20261002, era: "2026-H2", domain: "SURVEY", paradigms: ["P1", "P3", "P6"], venue: "Preprint (arXiv:2610.31668)", peer: false, desc: "Comprehensive survey of unified video foundation world models covering physical consistency evaluation, scientific benchmarks, and interactive control." },
+      { title: "Towards Safe World Models: Risks, Defenses, and Evaluation", url: "https://arxiv.org/abs/2610.13372", date: "Oct 2026", sortKey: 20261001, era: "2026-H2", domain: "SURVEY", paradigms: ["P7", "P6"], venue: "Preprint (arXiv:2610.13372)", peer: false, desc: "Systematic review of safety risks, defenses, and verification evaluation over learned dynamics, latent dynamics, and predictive world models." },
+      { title: "VeriPhy: Agentic Physical Reasoning for World Model Evaluation and Refinement", url: "https://arxiv.org/abs/2609.03153", date: "Sep 2026", sortKey: 20260912, era: "2026-H2", domain: "D1", paradigms: ["P5", "P3"], venue: "Preprint (arXiv:2609.03153)", peer: false, desc: "Auditable agentic physical-verification critic running bounded learned planning and verification over video world-model outputs to diagnose violations and steer refinement." },
+      { title: "Foresight at the Event Boundary: Evaluating Physical Prediction in Video World Models", url: "https://arxiv.org/abs/2609.36531", date: "Sep 2026", sortKey: 20260911, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2609.36531)", peer: false, desc: "Evaluates physical prediction across sharp event boundaries via trajectory comparisons; shows leading models (Cosmos-Predict-2.5, MAGI-1) frequently preserve the pre-event state rather than evolving valid dynamics." },
+      { title: "FireWorldBench: Benchmarking Complex Physical World Intelligence through Coupled-Field Fire Dynamics", url: "https://arxiv.org/abs/2609.23064", date: "Sep 2026", sortKey: 20260910, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2609.23064)", peer: false, desc: "Extends physical world-model benchmarking beyond simple rigid bodies to coupled-field fire dynamics, combining physical prediction assessment with open-report explanation metrics." },
+      { title: "Principia: Relational Physics Tests for Video Models", url: "https://arxiv.org/abs/2609.04200", date: "Sep 2026", sortKey: 20260909, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "NeurIPS 2026", peer: true, desc: "Calibration-free paired-object relational tests spanning eight Newtonian phenomena (gravity, restitution, friction, rotational inertia, projectile motion, momentum, pendulum, mass-spring oscillation)." },
+      { title: "VideoPhysEdit: Physical Counterfactual Video Editing via Rigid-Body Physical Scene Reconstruction", url: "https://arxiv.org/abs/2609.35134", date: "Sep 2026", sortKey: 20260908, era: "2026-H2", domain: "D1", paradigms: ["P2", "P5"], venue: "Preprint (arXiv:2609.35134)", peer: false, desc: "Training-free counterfactual editing pipeline reconstructing a rigid-body physical scene matching observed motion and resimulating counterfactual edits." },
+      { title: "PhyProbe: Rethinking Physical Consistency Evaluation in Generated Videos", url: "https://arxiv.org/abs/2609.38377", date: "Sep 2026", sortKey: 20260907, era: "2026-H2", domain: "D1", paradigms: ["P3", "P4"], venue: "Preprint (arXiv:2609.38377)", peer: false, desc: "NVIDIA Cosmos Lab evaluator replacing language-mediated VLM judging with a ~1M-parameter head atop a frozen spatio-temporal encoder (PE-Core-G14-448 / V-JEPA 2), achieving highest cross-dataset human correlation." },
+      { title: "MotionInsight: Diagnosing Object Motion Deficiencies in Generated Videos", url: "https://aclanthology.org/2026.findings-emnlp.1898/", date: "Sep 2026", sortKey: 20260906, era: "2026-H2", domain: "D1", paradigms: ["P3"], venue: "Findings of EMNLP 2026", peer: true, desc: "Augments MotionInsight-8B with object tracking and global camera motion representations to score object consistency, motion continuity, and physical plausibility across 12 failure causes." },
+      { title: "Assessing the Gameability of Vision Language Model Judges for World Model Video Evaluation", url: "https://openreview.net/pdf?id=rUOhMIt2JP", date: "Sep 2026", sortKey: 20260905, era: "2026-H2", domain: "D1", paradigms: ["P3"], venue: "NeurIPS 2026 Workshop (WM PAI & TAE)", peer: true, desc: "Stress-tests three specialized physical video judges—including WorldModelBench VILA and VideoPhy-2 evaluators—to quantify their gameability under world-model evaluation." },
+      { title: "Sampling Headroom Is Not Selection Gain: A Compute-Value Audit of Test-Time Scaling for Video World Models", url: "https://arxiv.org/abs/2609.13257", date: "Sep 2026", sortKey: 20260904, era: "2026-H2", domain: "D1", paradigms: ["P4", "P3"], venue: "Preprint (arXiv:2609.13257)", peer: false, desc: "Audits test-time compute scaling for video world models, disentangling raw generator sampling headroom from realized verifier selection gain." },
+      { title: "Conservation Buys Stability and Factoring Buys Counterfactuals in Physical World Models", url: "https://arxiv.org/abs/2609.19674", date: "Sep 2026", sortKey: 20260903, era: "2026-H2", domain: "D2", paradigms: ["P1", "P2"], venue: "Preprint (arXiv:2609.19674)", peer: false, desc: "Demonstrates that long-horizon physical stability (from conservation structure) and changed-law counterfactual generalization (from factoring) arise from distinct, independently enforceable commitments." },
+      { title: "Semigroup-JEPA: Latent Dynamics Consistency for Zero-Shot Physics Generalization", url: "https://arxiv.org/html/2609.10464v1", date: "Sep 2026", sortKey: 20260902, era: "2026-H2", domain: "D2", paradigms: ["P1", "P4"], venue: "Preprint (arXiv:2609.10464)", peer: false, desc: "Enforces semigroup latent dynamics consistency across rollouts and probes physical action coordinates (including gravity in physical units) for zero-shot physics generalization." },
+      { title: "VehDyn: A Driving World Model Benchmark for Vehicle Dynamics", url: "https://arxiv.org/abs/2609.33264", date: "Sep 2026", sortKey: 20260901, era: "2026-H2", domain: "D4", paradigms: ["P1"], venue: "Preprint (arXiv:2609.33264)", peer: false, desc: "Synchronous CARLA (30 Hz) + CarSim (2,000 Hz multi-body tire force, suspension, load transfer) co-simulation benchmark spanning 10,080 configurations (100,800 samples) auditing 12 driving world models." },
+      { title: "Survey of 102 World Model Benchmarks (2018–2026)", url: "https://www.preprints.org/manuscript/202609.0665/v1", date: "Sep 2026", sortKey: 20260900, era: "2026-H2", domain: "SURVEY", paradigms: ["P1", "P2", "P6"], venue: "Preprint (Preprints.org 202609.0665)", peer: false, desc: "Classifies 102 representative world-model benchmarks (2018–2026) into seven evaluation targets, explicitly separating Physical Plausibility, Causal and Counterfactual Reasoning, and Functional Utility." },
+      { title: "Off-Manifold Refinement (OMR): Guiding Video Generators with a Frozen World Model", url: "https://arxiv.org/abs/2608.29904", date: "Aug 2026", sortKey: 20260807, era: "2026-H2", domain: "D1", paradigms: ["P5", "P4"], venue: "Preprint (arXiv:2608.29904)", peer: false, desc: "Uses a frozen world model to detect off-manifold physical deviations and guide video generators at inference time toward more physically consistent trajectories." },
+      { title: "RigidBench: Evaluating Rigid-Body Physics in Video Generation Models", url: "https://arxiv.org/abs/2608.15555", date: "Aug 2026", sortKey: 20260806, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2608.15555)", peer: false, desc: "Simulator-grounded rigid-body benchmark comparing generated continuations against matched reference rollouts using per-frame masks, depth, 6-DoF 3D Absolute Trajectory Error, and contact scoring." },
+      { title: "GAUGE: A Measurement-Grounded Benchmark for Physical Fidelity in Simulation Engines and Video World Models", url: "https://arxiv.org/abs/2608.05948", date: "Aug 2026", sortKey: 20260805, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2608.05948)", peer: false, desc: "Real-world measurement benchmark covering 22 standardized physical task families that jointly evaluates classical simulation engines and neural video world models against laboratory measurements." },
+      { title: "FADE: From Passive Verification to Active Discovery in Counterfactual Video Understanding", url: "https://arxiv.org/abs/2608.10764", date: "Aug 2026", sortKey: 20260804, era: "2026-H2", domain: "D1", paradigms: ["P2"], venue: "Preprint (arXiv:2608.10764)", peer: false, desc: "Shifts counterfactual video understanding from passive post-hoc verification toward active discovery of counterfactual physical dynamics." },
+      { title: "JEPA-x: Cross-Predictive Physics Grounding for Forecastable Latent Dynamics", url: "https://arxiv.org/abs/2608.24044", date: "Aug 2026", sortKey: 20260803, era: "2026-H2", domain: "D2", paradigms: ["P1", "P4"], venue: "Preprint (arXiv:2608.24044)", peer: false, desc: "Uses privileged physical states during training only (visual-only at deployment) to cut rollout drift; also demonstrates that state targets can raise decodability without improving forecasts." },
+      { title: "WorldSimProbe: Diagnosing Simulator Faithfulness in Action-Conditioned World Models for Embodied Manipulation", url: "https://arxiv.org/html/2608.09298v1", date: "Aug 2026", sortKey: 20260802, era: "2026-H2", domain: "D3", paradigms: ["P1"], venue: "Preprint (arXiv:2608.09298)", peer: false, desc: "Diagnostic evaluation suite measuring simulator faithfulness in action-conditioned robotic manipulation world models." },
+      { title: "From Generation to Simulation: How Far Are World Models from Being True Simulators?", url: "https://arxiv.org/abs/2608.23070", date: "Aug 2026", sortKey: 20260801, era: "2026-H2", domain: "SURVEY", paradigms: ["P1", "P6"], venue: "Preprint (arXiv:2608.23070)", peer: false, desc: "Audits 200 world-model papers (2018–2026) against eight capabilities of traditional simulators, highlighting formalized physics, drift quantification, and downstream-utility evaluation." },
+      { title: "Apple-π: Benchmarking Thinking with Video Towards Law-Grounded Physical Intelligence", url: "https://arxiv.org/abs/2607.16401", date: "Jul 2026", sortKey: 20260705, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "NeurIPS 2026", peer: true, desc: "Anchors video-model evaluation explicitly in physical laws across three coupled components—including Orchard (400 videos covering 10 canonical tasks in classical mechanics)." },
+      { title: "PhiZero: Physics-Aware Generative World Modeling", url: "https://arxiv.org/html/2607.28624v1", date: "Jul 2026", sortKey: 20260704, era: "2026-H2", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2607.28624)", peer: false, desc: "Complementary physics-aware video world model benchmarked directly on physical consistency suites." },
+      { title: "What Can Latent World Models Know? Physical Information in Multimodal Predictive Representations", url: "https://arxiv.org/abs/2607.27017", date: "Jul 2026", sortKey: 20260703, era: "2026-H2", domain: "D2", paradigms: ["P4"], venue: "Preprint (arXiv:2607.27017)", peer: false, desc: "Exposes single-step vision lazy equilibrium (position R² = 0.04 → 0.98 with cross-modal multi-horizon heads), target-driven tactile stiffness encoding (R² = 0.57 vs. −0.02 as input only), drag frontier (R² = 0.13 vs. 0.89), and readout-forecast dissociation." },
+      { title: "Koopman Dreamer: Spectrally Constrained Latent Dynamics for Stable World-Model Imagination", url: "https://arxiv.org/abs/2607.19719", date: "Jul 2026", sortKey: 20260702, era: "2026-H2", domain: "D2", paradigms: ["P1", "P7"], venue: "Preprint (arXiv:2607.19719)", peer: false, desc: "Applies spectrally constrained Koopman dynamics to a Dreamer-style world model, reducing mean deterministic-latent MSE by 89.4% and lowering horizon-64 latent error across all nine tested tasks." },
+      { title: "A Roadmap to Build World Models for Robot Policy Evaluation (GigaWorld-1)", url: "https://arxiv.org/abs/2607.02642", date: "Jul 2026", sortKey: 20260701, era: "2026-H2", domain: "D3", paradigms: ["P6"], venue: "Preprint (arXiv:2607.02642)", peer: false, desc: "Audits 7 video world models across 324,000 closed-loop robot policy rollouts to derive design guidelines realized in GigaWorld-1 for policy evaluation." },
+      { title: "Physics-IQ Verified", url: "https://arxiv.org/abs/2606.18943", date: "Jun 2026", sortKey: 20260615, era: "2026-H1", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2606.18943)", peer: false, desc: "Systematic audit of Physics-IQ refining 57.6% of benchmark items and introducing three methodological solutions while preserving the conclusion that video generators lack physical understanding." },
+      { title: "Autonomous Video Generation with Counterfactual Controllability for Self-Evolving World Models", url: "https://arxiv.org/abs/2606.24152", date: "Jun 2026", sortKey: 20260614, era: "2026-H1", domain: "D1", paradigms: ["P2"], venue: "Preprint (arXiv:2606.24152)", peer: false, desc: "Investigates and evaluates counterfactual controllability in self-evolving embodied video world models beyond single-trajectory forecasting." },
+      { title: "Each Judge Its Own Yardstick: Discovering Per-VLM Taxonomies for Physical Video Evaluation", url: "https://arxiv.org/abs/2606.22918", date: "Jun 2026", sortKey: 20260613, era: "2026-H1", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2606.22918)", peer: false, desc: "Reveals that different VLM physics judges implicitly apply distinct internal physical-error taxonomies, complicating direct cross-judge comparison." },
+      { title: "PhysicalRealismBench-U: Attributable Physical Realism Evaluation for Video World Models", url: "https://reka.ai/news/physicalrealismbench-attributable-physical-realism-evaluation-for-video-world-models", date: "Jun 2026", sortKey: 20260612, era: "2026-H1", domain: "D1", paradigms: ["P3"], venue: "Industry Technical Release (Reka Labs)", peer: false, desc: "Scores VLM critics on violated laws, violating objects, and frame spans; reports frontier VLMs read individual frames accurately as images yet miss the same violations in video mode." },
+      { title: "How Do Video Foundation Models Encode Intuitive Physics? Probing Across Pretraining Paradigms", url: "https://arxiv.org/abs/2606.09646", date: "Jun 2026", sortKey: 20260611, era: "2026-H1", domain: "D1", paradigms: ["P4"], venue: "NeurIPS 2026 Workshop (WM PAI)", peer: true, desc: "Probes V-JEPA/2, VideoMAE-v2, and LTX-Video on MVP and IntPhys 2. Shows temporal attentive probes outperform linear readouts and V-JEPA/VideoMAE expose more physics features than LTX." },
+      { title: "Phys-JEPA: Physics-Informed Latent World Models for Multivariate Time-Series Forecasting", url: "https://arxiv.org/abs/2606.16076", date: "Jun 2026", sortKey: 20260610, era: "2026-H1", domain: "D2", paradigms: ["P1"], venue: "Preprint (arXiv:2606.16076)", peer: false, desc: "Decomposes JEPA predictive states into physical descriptor and residual components while imposing latent-space physical consistency for multivariate physical forecasting." },
+      { title: "Scale Buys Interpolation, Structure Buys a Horizon: Certified Predictability for Equivariant World Models", url: "https://arxiv.org/html/2606.13092v1", date: "Jun 2026", sortKey: 20260609, era: "2026-H1", domain: "D2", paradigms: ["P7", "P1"], venue: "Preprint (arXiv:2606.13092)", peer: false, desc: "Establishes that a world model's average rollout error fails to certify individual predictions, whereas equivariant physical structure grants a certified predictability horizon where scale alone yields interpolation." },
+      { title: "WorldOlympiad 1.0: Unifying Embodied World Model Evaluation", url: "https://arxiv.org/abs/2606.11129", date: "Jun 2026", sortKey: 20260608, era: "2026-H1", domain: "D3", paradigms: ["P6", "P1"], venue: "Preprint (arXiv:2606.11129)", peer: false, desc: "Foundational release unifying physical faithfulness, geometric consistency, and interaction evaluation tracks for embodied world models." },
+      { title: "RoboTrustBench: Benchmarking the Trustworthiness of Video World Models for Robotic Manipulation", url: "https://aclanthology.org/2026.findings-emnlp.1462/", date: "Jun 2026", sortKey: 20260607, era: "2026-H1", domain: "D3", paradigms: ["P1", "P3"], venue: "Findings of EMNLP 2026", peer: true, desc: "Benchmarks trustworthiness and constraint adherence in robotic manipulation world models across 533 Normal and 345 Constraint-Sensitive evaluation examples." },
+      { title: "EV-WM: Event-Verified World Models for Long-Horizon Robotic Manipulation", url: "https://arxiv.org/abs/2606.13053", date: "Jun 2026", sortKey: 20260606, era: "2026-H1", domain: "D3", paradigms: ["P5"], venue: "Preprint (arXiv:2606.13053)", peer: false, desc: "Adds a formal event-verification layer atop a visual-feature world model—without requiring pixel reconstruction or exposed symbolic states—to verify physical task events across long horizons." },
+      { title: "Dream.exe: Can Video Generation Models Dream Executable Robot Manipulation?", url: "https://arxiv.org/abs/2606.04811", date: "Jun 2026", sortKey: 20260605, era: "2026-H1", domain: "D3", paradigms: ["P6"], venue: "Preprint (arXiv:2606.04811)", peer: false, desc: "Tests whether manipulation videos generated by video world models translate into physically executable trajectories when grounded inside a physics simulator." },
+      { title: "CrashTwin: A Physics-Grounded Benchmark for Multi-Agent Dynamics in World Models", url: "https://arxiv.org/abs/2606.28757", date: "Jun 2026", sortKey: 20260604, era: "2026-H1", domain: "D4", paradigms: ["P1"], venue: "ECCV 2026 (also CVPR 2026 FMEA)", peer: true, desc: "Evaluates multi-agent collision dynamics in generative world models via CrashTwin-Eval, coupling intersection crash scenarios with per-collision-category physics-grounded metrics." },
+      { title: "ReactSim-Bench: Benchmarking Reactive Behavior World Model Simulation in Autonomous Driving", url: "https://arxiv.org/abs/2606.14058", date: "Jun 2026", sortKey: 20260603, era: "2026-H1", domain: "D4", paradigms: ["P6", "P1"], venue: "Preprint (arXiv:2606.14058)", peer: false, desc: "Decouples ego and surrounding agent control to audit reactive autonomous driving world models using collision, map-based, and kinematic metrics across replanning frequencies." },
+      { title: "NVIDIA OmniDreams: Real-Time Generative World Model for Closed-Loop Autonomous Vehicle Simulation", url: "https://haithemturki.com/files/omnidreams-small.pdf", date: "Jun 2026", sortKey: 20260602, era: "2026-H1", domain: "D4", paradigms: ["P6"], venue: "Preprint / NVIDIA Tech Report (arXiv:2606.03159)", peer: false, desc: "Evaluates a real-time rectified-flow driving world model (68 FPS single-camera; 105 FPS 4-camera at 720p) in closed loop with AlpaSim and Alpamayo 1 on 5,000 held-out clips." },
+      { title: "World Models: A Comprehensive Survey of Architectures, Methodologies, Reasoning Paradigms, and Applications", url: "https://arxiv.org/abs/2606.00133", date: "Jun 2026", sortKey: 20260601, era: "2026-H1", domain: "SURVEY", paradigms: ["P1", "P4", "P6"], venue: "Preprint (arXiv:2606.00133)", peer: false, desc: "Broad taxonomy spanning physics-informed networks, latent dynamics, language-augmented multimodal systems, and evaluation benchmarks." },
+      { title: "Proprio: Latent Self-Scoring and Inference-Time Refinement for Physically Plausible Video Generation", url: "https://arxiv.org/abs/2605.28230", date: "May 2026", sortKey: 20260511, era: "2026-H1", domain: "D1", paradigms: ["P5", "P4"], venue: "Preprint (arXiv:2605.28230)", peer: false, desc: "Extracts internal self-scoring signals from frozen video generators for inference-time refinement; on TurboWan2.2, improves Physics-IQ from 32.2 to 37.5 (+16.5%) and VideoPhy2-hard from 45.6 to 55.0 (+20.6%)." },
+      { title: "YoCausal: How Far is Video Generation from World Model? A Causality Perspective", url: "https://arxiv.org/abs/2605.30346", date: "May 2026", sortKey: 20260510, era: "2026-H1", domain: "D1", paradigms: ["P2"], venue: "Preprint (arXiv:2605.30346)", peer: false, desc: "Generates zero-cost counterfactual video pairs via temporal reversal across causal and non-causal subsets, using RSI and CCI metrics to disentangle causal sensitivity from temporal bias." },
+      { title: "What-If World: A Causal Benchmark for General World Models in Embodied Scenarios", url: "https://arxiv.org/abs/2605.27589", date: "May 2026", sortKey: 20260509, era: "2026-H1", domain: "D1", paradigms: ["P2", "P3"], venue: "Preprint (arXiv:2605.27589)", peer: false, desc: "319 contrastive prompt pairs on real nuScenes/DROID frames across 6 physical primitives scored via APEO checks. Pass rates track visual prominence (40.4% pronounced vs. 14.2% subtle) rather than physical tractability." },
+      { title: "CRONOS: Benchmarking Counterfactual Physical Consistency in Video Models", url: "https://arxiv.org/abs/2605.23699", date: "May 2026", sortKey: 20260508, era: "2026-H1", domain: "D1", paradigms: ["P2", "P1"], venue: "Preprint (arXiv:2605.23699)", peer: false, desc: "Frames video world-model evaluation as controlled counterfactual experiments systematically rendering physical interventions across scenes, objects, and viewpoints." },
+      { title: "PhyGround: Benchmarking Physical Reasoning in Generative World Models (with PhyJudge-9B)", url: "https://arxiv.org/abs/2605.10806", date: "May 2026", sortKey: 20260507, era: "2026-H1", domain: "D1", paradigms: ["P3", "P1"], venue: "Preprint (arXiv:2605.10806)", peer: false, desc: "250 TI2V prompts graded across 13 observable physical laws with 5,796 annotations (>37.4K labels) from 459 humans (ρ > 0.90). Releases PhyJudge-9B, achieving 3.3% aggregate relative bias vs. 16.6% for Gemini-3.1-Pro." },
+      { title: "PhyWorld: Physics-Aware Generative Video World Modeling", url: "https://arxiv.org/html/2605.19242v1", date: "May 2026", sortKey: 20260506, era: "2026-H1", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2605.19242)", peer: false, desc: "Physics-aware video world model evaluated directly on physical law compliance benchmarks." },
+      { title: "PH-Dreamer: A Physics-Driven World Model via Port-Hamiltonian Generative Dynamics", url: "https://arxiv.org/abs/2605.18303", date: "May 2026", sortKey: 20260505, era: "2026-H1", domain: "D2", paradigms: ["P1"], venue: "Preprint (arXiv:2605.18303)", peer: false, desc: "Couples port-Hamiltonian generative dynamics with latent transition regularization inside a Dreamer-style world model." },
+      { title: "Physically Native World Models: A Hamiltonian Perspective on Generative World Modeling", url: "https://arxiv.org/html/2605.00412v3", date: "May 2026", sortKey: 20260504, era: "2026-H1", domain: "D2", paradigms: ["P1"], venue: "Preprint (arXiv:2605.00412)", peer: false, desc: "Formulates generative world models via energy-based dynamics in a learned Hamiltonian phase space while noting useful world models should not assume idealized perfect energy conservation." },
+      { title: "WBench: A Unified Multi-Turn Benchmark for Interactive World Models", url: "https://arxiv.org/html/2605.25874v1", date: "May 2026", sortKey: 20260503, era: "2026-H1", domain: "D3", paradigms: ["P1", "P3"], venue: "Preprint (arXiv:2605.25874)", peer: false, desc: "Multi-turn interactive benchmark (289 cases, 1,058 turns across FPP and TPP views) combining MegaSaM trajectory error (nATE) with turn-level VLM checks." },
+      { title: "WorldArena 2.0: Extending Embodied World Model Benchmarking on Modality, Functionality and Platform", url: "https://arxiv.org/abs/2605.17912", date: "May 2026", sortKey: 20260502, era: "2026-H1", domain: "D3", paradigms: ["P6", "P1"], venue: "Preprint (arXiv:2605.17912)", peer: false, desc: "Expands WorldArena 1.0, combining perceptual/physics evaluation (EWMScore) with closed-loop policy-ranking agreement against the RoboTwin simulator." },
+      { title: "LoViF 2026 PhyScore: The First Challenge on Holistic Quality Assessment for 4D World Model", url: "https://openaccess.thecvf.com/content/CVPR2026W/LoViF/html/Luo_LoViF_2026_The_First_Challenge_on_Holistic_Quality_Assessment_for_CVPRW_2026_paper.html", date: "May 2026", sortKey: 20260501, era: "2026-H1", domain: "D5", paradigms: ["P3", "P1"], venue: "CVPR 2026 Workshop (LoViF)", peer: true, desc: "Competition benchmark assessing holistic quality of 2D and 4D world-model videos using score correlation (SRCC/PLCC) and temporal anomaly localization (TimeStamp_IOU)." },
+      { title: "Parallel Differentiable Reachability for Learning and Planning with Certified Neural Dynamics and Controllers", url: "https://www.roboticsproceedings.org/rss22/p191.pdf", date: "May 2026", sortKey: 20260500, era: "2026-H1", domain: "D6", paradigms: ["P7"], venue: "RSS 2026", peer: true, desc: "Unifies Taylor-model flowpipes with CROWN-style bound propagation inside GPU-parallel differentiable JAX computation graphs for verified-by-construction training and online reachability-aware MPC." },
+      { title: "PhysInOne: Visual Physics Learning and Reasoning in One Suite", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Zhou_PhysInOne_Visual_Physics_Learning_and_Reasoning_in_One_Suite_CVPR_2026_paper.pdf", date: "Apr 2026", sortKey: 20260402, era: "2026-H1", domain: "D1", paradigms: ["P1"], venue: "CVPR 2026", peer: true, desc: "Covers 71 everyday physical phenomena governed by explicit physical laws (Newton's laws, momentum conservation, Hooke's law, Bernoulli's principle) across mechanics, optics, fluid dynamics, and magnetism." },
+      { title: "RoboWM-Bench: A Benchmark for Evaluating World Models in Robotic Manipulation", url: "https://arxiv.org/abs/2604.19092", date: "Apr 2026", sortKey: 20260401, era: "2026-H1", domain: "D3", paradigms: ["P6"], venue: "Preprint (arXiv:2604.19092)", peer: false, desc: "Converts generated robotic manipulation videos into executable robot actions in simulation, showing that visual plausibility and embodied executability are not always aligned." },
+      { title: "MME-CoF-Pro: Evaluating Reasoning Coherence in Video Generative Models with Text and Visual Hints", url: "https://arxiv.org/abs/2603.20194", date: "Mar 2026", sortKey: 20260306, era: "2026-H1", domain: "D1", paradigms: ["P3"], venue: "ECCV 2026", peer: true, desc: "Benchmarks reasoning coherence, hallucination, and physics grounding in video generative models under structured textual and visual hints." },
+      { title: "Physion-Eval: Evaluating Physical Realism in Generated Video via Human Reasoning", url: "https://arxiv.org/abs/2603.19607", date: "Mar 2026", sortKey: 20260305, era: "2026-H1", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2603.19607)", peer: false, desc: "10,990 adjudicated three-expert reasoning traces from 90 experts with 0.1 s localization across 22 phenomena. Finds 83.3% of exocentric and 93.5% of egocentric generated clips contain human-identifiable physical glitches." },
+      { title: "PHANTOM: Physics-Infused Video Generation via Joint Modeling of Visual and Physical Dynamics", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Shen_PHANTOM_Physics-Infused_Video_Generation_via_Joint_Modeling_of_Visual_and_CVPR_2026_paper.pdf", date: "Mar 2026", sortKey: 20260304, era: "2026-H1", domain: "D1", paradigms: ["P1"], venue: "CVPR 2026", peer: true, desc: "Physics-infused video world model jointly modeling visual appearance and physical dynamics." },
+      { title: "PhyCo: Learning Controllable Physical Priors for Generative Motion", url: "https://openaccess.thecvf.com/content/CVPR2026/html/Narayanan_PhyCo_Learning_Controllable_Physical_Priors_for_Generative_Motion_CVPR_2026_paper.html", date: "Mar 2026", sortKey: 20260303, era: "2026-H1", domain: "D1", paradigms: ["P1"], venue: "CVPR 2026", peer: true, desc: "Learns controllable physical priors for generative video motion." },
+      { title: "DreamSAC: Learning Hamiltonian World Models via Symmetry Exploration", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Tang_DreamSAC_Learning_Hamiltonian_World_Models_via_Symmetry_Exploration_CVPR_2026_paper.pdf", date: "Mar 2026", sortKey: 20260302, era: "2026-H1", domain: "D2", paradigms: ["P1"], venue: "CVPR 2026", peer: true, desc: "Embeds a pixel-based Hamiltonian world model inside an online MBRL agent trained with symmetry- and curiosity-driven exploration." },
+      { title: "Toward Physically Consistent Driving Video World Models under Challenging Trajectories", url: "https://arxiv.org/abs/2603.24506", date: "Mar 2026", sortKey: 20260301, era: "2026-H1", domain: "D4", paradigms: ["P1"], venue: "Preprint (arXiv:2603.24506)", peer: false, desc: "Audits and improves physical consistency of autonomous driving video world models specifically under challenging, out-of-distribution trajectories." },
+      { title: "Phys4D: Fine-Grained Physics-Consistent 4D Modeling from Video Diffusion", url: "https://arxiv.org/html/2603.18639v1", date: "Mar 2026", sortKey: 20260300, era: "2026-H1", domain: "D5", paradigms: ["P1", "P5"], venue: "Preprint (arXiv:2603.18639)", peer: false, desc: "Structure-focused physics injection framework constructing a prior-preserving RGB-D-motion interface to enforce fine-grained 4D physical consistency." },
+      { title: "3DSPA (3D Semantic Point-Track Autoencoder for Physical Realism)", url: "https://arxiv.org/html/2602.20354v1", date: "Feb 2026", sortKey: 20260205, era: "2026-H1", domain: "D1", paradigms: ["P3", "P1"], venue: "Preprint (arXiv:2602.20354)", peer: false, desc: "Autoencodes DINO-enriched 3D point tracks; achieves 64.5%–76.9% violation detection across IntPhys 2 principles and camera regimes, strongly outperforming GPT-4o, Gemini-2.5 Flash, V-JEPA 2-h, and Cosmos-4B." },
+      { title: "PhyCritic: Multimodal Critic Models for Physical AI", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Xiong_PhyCritic_Multimodal_Critic_Models_for_Physical_AI_CVPR_2026_paper.pdf", date: "Feb 2026", sortKey: 20260204, era: "2026-H1", domain: "D1", paradigms: ["P3"], venue: "CVPR 2026", peer: true, desc: "Introduces PhyCritic and PhyCritic-Bench (NVIDIA LPR Lab), using two-stage RL (GRPO) with self-referential critic finetuning for physical-AI critique." },
+      { title: "Interpreting Physics in Video World Models", url: "https://arxiv.org/abs/2602.07050", date: "Feb 2026", sortKey: 20260203, era: "2026-H1", domain: "D1", paradigms: ["P4"], venue: "ICML 2026 (also IJCAI-ECAI 2026 SPAI)", peer: true, desc: "Evaluates five distinct hypotheses for how physical knowledge is organized inside V-JEPA 2 and VideoMAE-v2 via layerwise probing and interpretability analyses." },
+      { title: "WorldArena 1.0: Benchmarking Embodied World Models", url: "https://arxiv.org/abs/2602.08971", date: "Feb 2026", sortKey: 20260202, era: "2026-H1", domain: "D3", paradigms: ["P6", "P1"], venue: "CVPR 2026 Challenge (arXiv:2602.08971)", peer: true, desc: "Combines perceptual/physics evaluation (EWMScore) with closed-loop policy-ranking agreement against the RoboTwin simulator." },
+      { title: "i-PhysGaussian: Implicit Physical Simulation for 3D Gaussian Splatting", url: "https://arxiv.org/abs/2602.17117", date: "Feb 2026", sortKey: 20260201, era: "2026-H1", domain: "D5", paradigms: ["P1"], venue: "Preprint (arXiv:2602.17117)", peer: false, desc: "Integrates implicit physical simulation directly into 3D Gaussian Splatting for physically grounded 4D scene evolution." },
+      { title: "Inference-time Physics Alignment of Video Generative Models with Latent World Models", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Yuan_Inference-time_Physics_Alignment_of_Video_Generative_Models_with_Latent_World_CVPR_2026_paper.pdf", date: "Jan 2026", sortKey: 20260106, era: "2026-H1", domain: "D1", paradigms: ["P5", "P4"], venue: "CVPR 2026", peer: true, desc: "Uses a frozen V-JEPA 2 latent world model as an inference-time physics verifier and reward signal to search and steer multiple candidate denoising trajectories." },
+      { title: "WorldBench: Disambiguating Physics for Diagnostic Evaluation of World Models", url: "https://arxiv.org/abs/2601.21282", date: "Jan 2026", sortKey: 20260105, era: "2026-H1", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2601.21282)", peer: false, desc: "Isolates individual physics concepts—469 intuitive physics videos plus quantitative kinetic friction recovery across five ramp materials and viscosity (80 real videos)." },
+      { title: "RBench: Rethinking Video Generation Model for the Embodied World", url: "https://arxiv.org/abs/2601.15282", date: "Jan 2026", sortKey: 20260104, era: "2026-H1", domain: "D3", paradigms: ["P1", "P3"], venue: "ICLR 2026 Workshop", peer: true, desc: "Benchmarks video generation models specifically for robotic manipulation over the RoVid-X embodied suite." },
+      { title: "Wow, wo, val! A Comprehensive Embodied World Model Evaluation Turing Test", url: "https://www.alphaxiv.org/abs/2601.04137", date: "Jan 2026", sortKey: 20260103, era: "2026-H1", domain: "D3", paradigms: ["P3", "P1"], venue: "Preprint (arXiv:2601.04137)", peer: false, desc: "Frames embodied world-model evaluation as a 22-metric Turing test spanning perceptual quality, physical consistency, and embodied behavior." },
+      { title: "DrivingGen: A Comprehensive Benchmark for Generative Video World Models in Autonomous Driving", url: "https://arxiv.org/abs/2601.01528", date: "Jan 2026", sortKey: 20260102, era: "2026-H1", domain: "D4", paradigms: ["P1", "P6"], venue: "ICLR 2026", peer: true, desc: "Unified benchmark auditing generative driving video world models across visual realism, controllability, and deployability for simulation and planning." },
+      { title: "Robotic Video World Models: A Survey of Applications, Research Challenges, Future Directions", url: "https://arxiv.org/html/2601.07823v2", date: "Jan 2026", sortKey: 20260101, era: "2026-H1", domain: "SURVEY", paradigms: ["P1", "P6"], venue: "Preprint (arXiv:2601.07823)", peer: false, desc: "Contrasts traditional physics-based simulators with robotic video world models, examining physical fidelity, research challenges, and embodied evaluation." },
+      { title: "VIOLATE: Evaluating Video-Language Models on Fine-Grained Physical Implausibility", url: "https://openreview.net/forum?id=Q2u2McsUIX", date: "2026", sortKey: 20260004, era: "2026-H1", domain: "D1", paradigms: ["P3"], venue: "Preprint (OpenReview)", peer: false, desc: "Audits VLMs at the individual violation-event level via candidate-event verification and open-ended temporal detection; reviewers discovered 318 violations missed by both proposal models (51.7%)." },
+      { title: "LEAP: Latent Encoder Alignment for Physics Rewards in Video Generation", url: "https://openreview.net/forum?id=KJxKpYhlT4", date: "2026", sortKey: 20260003, era: "2026-H1", domain: "D1", paradigms: ["P3", "P4"], venue: "Preprint (OpenReview)", peer: false, desc: "Extracts physics reward priors directly from a frozen video world model's latent encoder to evaluate and align physical dynamics." },
+      { title: "WorldModelGym", url: "https://reka.ai/news/worldmodelgym", date: "2026", sortKey: 20260002, era: "2026-H1", domain: "D3", paradigms: ["P6"], venue: "Industry Technical Release (Reka AI)", peer: false, desc: "Reka AI benchmark complementing PhysicalRealismBench-U by evaluating whether world models improve closed-loop agent task performance rather than offline plausibility alone." },
+      { title: "Proof-Carrying Neural Dynamics: Lean-Verified Nucleus Bottlenecks for Koopman Autoencoders", url: "https://zenodo.org/records/23303970/files/proof-carrying-neural-dynamics-lean-verified-nucleus-bottlenecks-for-koopman-aut.pdf?download=1", date: "2026", sortKey: 20260001, era: "2026-H1", domain: "D6", paradigms: ["P7"], venue: "Preprint (Zenodo 23303970)", peer: false, desc: "Proves algebraic nucleus axioms (extensivity, idempotence, meet-preservation) once in the Lean theorem prover and fixes the verified projection inside Koopman dynamical autoencoders." },
+      { title: "VideoScience-Bench: Benchmarking Scientific Understanding and Reasoning for Video Generation", url: "https://arxiv.org/abs/2512.02942", date: "Dec 2025", sortKey: 20251206, era: "2025", domain: "D1", paradigms: ["P1", "P3"], venue: "ECCV 2026", peer: true, desc: "Evaluates undergraduate-level scientific understanding across 200 composite physics and chemistry prompts requiring models to compose multiple interacting scientific concepts." },
+      { title: "PAI-Bench: A Comprehensive Benchmark For Physical AI", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Zhou_PAI-Bench_A_Comprehensive_Benchmark_For_Physical_AI_CVPR_2026_paper.pdf", date: "Dec 2025", sortKey: 20251205, era: "2025", domain: "D1", paradigms: ["P1", "P3"], venue: "CVPR 2026", peer: true, desc: "Multi-track benchmark (PAI-Bench-G, PAI-Bench-C, PAI-Bench-U) evaluating physical perception and real-world dynamics prediction across MLLMs and video generative models." },
+      { title: "PhyVLLM: Physics-Guided Video Language Model", url: "https://arxiv.org/html/2512.04532v1", date: "Dec 2025", sortKey: 20251204, era: "2025", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2512.04532)", peer: false, desc: "Integrates physics-guided motion modeling into a video-language architecture to strengthen physical video evaluation and understanding." },
+      { title: "Opinion: Learning Intuitive Physics Requires More Than Visual Data", url: "https://neurips.cc/virtual/2025/123985", date: "Dec 2025", sortKey: 20251203, era: "2025", domain: "D2", paradigms: ["P4"], venue: "NeurIPS 2025 Workshop (Embodied WMs)", peer: true, desc: "Investigates V-JEPA pretrained on developmental egocentric vs. natural videos on intuitive physics benchmarks, arguing passive visual data alone is insufficient." },
+      { title: "OccStress: Stress-Testing the 4D Occupancy Forecasting Chain", url: "https://arxiv.org/abs/2512.15621", date: "Dec 2025", sortKey: 20251202, era: "2025", domain: "D4", paradigms: ["P1"], venue: "NeurIPS 2026", peer: true, desc: "Stress-tests 4D occupancy forecasting world models under temporal evaluation protocols and corruptions to measure multi-horizon physical robustness." },
+      { title: "WorldLens: Full-Spectrum Evaluations of Driving World Models in Real World", url: "https://arxiv.org/abs/2512.10958", date: "Dec 2025", sortKey: 20251201, era: "2025", domain: "D4", paradigms: ["P1", "P3", "P6"], venue: "Preprint (arXiv:2512.10958)", peer: false, desc: "26K-case real-world driving benchmark combining reconstruction quality, action following, physics compliance, downstream planning utility, and a human-aligned auto-evaluator." },
+      { title: "SmallWorlds: Assessing Dynamics Understanding of World Models in Isolated Environments", url: "https://arxiv.org/abs/2511.23465", date: "Nov 2025", sortKey: 20251104, era: "2025", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2511.23465)", peer: false, desc: "Assesses physical dynamics understanding (such as gravity) in stripped-down isolated environments to remove confounding background appearance shortcuts." },
+      { title: "Dreaming Falcon: Physics-Informed Model-Based Reinforcement Learning for Quadcopters", url: "https://arxiv.org/abs/2511.18243", date: "Nov 2025", sortKey: 20251103, era: "2025", domain: "D2", paradigms: ["P1"], venue: "Preprint (arXiv:2511.18243)", peer: false, desc: "Integrates physics-informed quadcopter dynamics into a model-based RL world model for aerial trajectory rollout and control." },
+      { title: "4DWorldBench: A Comprehensive Evaluation Framework for 3D/4D World Generation Models", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Lu_4DWorldBench_A_Comprehensive_Evaluation_Framework_for_3D4D_World_Generation_Models_CVPR_2026_paper.pdf", date: "Nov 2025", sortKey: 20251102, era: "2025", domain: "D5", paradigms: ["P1", "P3"], venue: "CVPR 2026", peer: true, desc: "Evaluates Image/Video/Text-to-3D/4D world generation models across 4D Alignment, Physical Realism, 4D Consistency, and Style Consistency." },
+      { title: "Scalable Verification of Neural Control Barrier Functions Using Linear Bound Propagation", url: "https://arxiv.org/abs/2511.06341", date: "Nov 2025", sortKey: 20251101, era: "2025", domain: "D6", paradigms: ["P7"], venue: "Preprint (arXiv:2511.06341)", peer: false, desc: "Uses linear bound propagation to formally certify Neural Control Barrier Functions (NCBFs) over continuous safety-critical dynamics." },
+      { title: "NewtonBench", url: "https://arxiv.org/abs/2510.07172", date: "Oct 2025", sortKey: 20251007, era: "2025", domain: "D1", paradigms: ["P1"], venue: "ICLR 2026", peer: true, desc: "Scalable, scientifically authentic physics testbed incorporating author-reported DataBlind ablations designed to resist training-data memorization." },
+      { title: "VideoVerse: Does Your T2V Generator Have World Model Capability?", url: "https://arxiv.org/html/2510.08398v4", date: "Oct 2025", sortKey: 20251006, era: "2025", domain: "D1", paradigms: ["P2", "P1"], venue: "Preprint (arXiv:2510.08398)", peer: false, desc: "Evaluates temporal causality and world-model reasoning across 2,164 text-to-video cases." },
+      { title: "TRAVL: A Recipe for Making Video-Language Models Better Judges of Physics Implausibility", url: "https://arxiv.org/abs/2510.07550", date: "Oct 2025", sortKey: 20251005, era: "2025", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2510.07550)", peer: false, desc: "Curates 3,482 videos with 19,708 physics-focused Q/A pairs and establishes a fine-tuning recipe improving VLM sensitivity to physical implausibility." },
+      { title: "LikePhys: Evaluating Intuitive Physics Understanding in Video Diffusion Models via Likelihood Preference", url: "https://arxiv.org/abs/2510.11512", date: "Oct 2025", sortKey: 20251004, era: "2025", domain: "D1", paradigms: ["P4"], venue: "Preprint (arXiv:2510.11512)", peer: false, desc: "Training-free evaluation measuring intuitive physics in video diffusion models via their internal likelihood preference over matched possible vs. impossible video pairs." },
+      { title: "World-in-World: World Models in a Closed-Loop World", url: "https://arxiv.org/abs/2510.18135", date: "Oct 2025", sortKey: 20251003, era: "2025", domain: "D3", paradigms: ["P6"], venue: "ICLR 2026 Oral", peer: true, desc: "First open closed-loop benchmark evaluating visual world models via a unified propose–simulate–revise planning API across Active Recognition, A-EQA, Navigation, and LIBERO Manipulation. Shows controllability outweighs visual quality." },
+      { title: "DriveArena: A Closed-Loop Generative Simulation Platform for Autonomous Driving", url: "https://hyper.ai/en/papers/iccv__2025__Yang_DriveArena_A_Closed-loop_Generative_Simulation_Platform_for_Autonomous_Driving_ICCV_2025_paper", date: "Oct 2025", sortKey: 20251002, era: "2025", domain: "D4", paradigms: ["P6"], venue: "ICCV 2025", peer: true, desc: "Modular closed-loop platform coupling a 10 Hz OpenStreetMap Traffic Manager with auto-regressive World Dreamer and 2 Hz driving agents, showing open-loop performance does not predict closed-loop driving ability." },
+      { title: "AutumnBench / WorldTest: Interactive Environment-Query World Model Evaluation", url: "https://arxiv.org/abs/2510.19788", date: "Oct 2025", sortKey: 20251001, era: "2025", domain: "D6", paradigms: ["P5"], venue: "Preprint (arXiv:2510.19788)", peer: false, desc: "Discrete symbolic and environment-query benchmark testing whether agents learn reusable state-transition rules and intervention effects." },
+      { title: "VideoScore2: Think before You Score in Generative Video Evaluation", url: "https://arxiv.org/html/2509.22799v1", date: "Sep 2025", sortKey: 20250902, era: "2025", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2509.22799)", peer: false, desc: "Reasoning-based generative video evaluator succeeding VideoScore, providing fine-grained human-aligned ratings including physical plausibility on VideoFeedback2." },
+      { title: "3D and 4D World Modeling: A Survey", url: "https://arxiv.org/html/2509.07996v4", date: "Sep 2025", sortKey: 20250901, era: "2025", domain: "SURVEY", paradigms: ["P1", "P3"], venue: "Preprint (arXiv:2509.07996)", peer: false, desc: "Reviews 3D/4D Gaussian, occupancy, and physics-compliant traffic simulation world models alongside four-aspect 3D/4D evaluation." },
+      { title: "T2VWorldBench: A Benchmark for Evaluating World Knowledge in Text-to-Video Generation", url: "https://arxiv.org/abs/2507.18107", date: "Jul 2025", sortKey: 20250702, era: "2025", domain: "D1", paradigms: ["P1", "P3"], venue: "WACV 2026", peer: true, desc: "Six-domain world-knowledge suite featuring dedicated Physics (gravity, state changes from water to ice, material behavior, Newton's laws) and Causality evaluation tracks." },
+      { title: "PhyWorldBench: A Comprehensive Evaluation of Physical Realism in Text-to-Video Models", url: "https://arxiv.org/abs/2507.13428", date: "Jul 2025", sortKey: 20250701, era: "2025", domain: "D1", paradigms: ["P1", "P3"], venue: "ICLR 2026 Oral", peer: true, desc: "NVIDIA Cosmos Lab multi-level benchmark evaluating text-to-video models across physical realism and anti-physics phenomena." },
+      { title: "IntPhys 2: Benchmarking Intuitive Physics Understanding In Complex Synthetic Environments", url: "https://arxiv.org/abs/2506.09849", date: "Jun 2025", sortKey: 20250604, era: "2025", domain: "D2", paradigms: ["P4"], venue: "Preprint (arXiv:2506.09849)", peer: false, desc: "Meta FAIR photorealistic Unreal Engine VoE benchmark (1,416 videos) evaluating Permanence, Immutability, Continuity, and Solidity under moving cameras. Best predictive performer (V-JEPA 2) drops to 57.51% vs. 98.30% on IntPhys 1." },
+      { title: "RoboScape: Physics-Informed Embodied World Model", url: "https://arxiv.org/abs/2506.23135", date: "Jun 2025", sortKey: 20250603, era: "2025", domain: "D3", paradigms: ["P1", "P6"], venue: "NeurIPS 2025 Spotlight", peer: true, desc: "Learns a physics-informed embodied dynamics model for robotic manipulation evaluated on physics adherence, 3D consistency, and downstream utility." },
+      { title: "WorldGym: World Model as an Environment for Policy Evaluation", url: "https://arxiv.org/abs/2506.00613", date: "Jun 2025", sortKey: 20250602, era: "2025", domain: "D3", paradigms: ["P6"], venue: "ICLR 2026", peer: true, desc: "Evaluates action-conditioned world models as closed-loop interactive environments for testing and ranking robot control policies." },
+      { title: "PhysGaia: A Physics-Aware Benchmark with Multi-Body Interactions for Dynamic Novel View Synthesis", url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Kim_PhysGaia_A_Physics-aware_Benchmark_with_Multi-Body_Interactions_for_Dynamic_Novel_CVPR_2026_paper.pdf", date: "Jun 2025", sortKey: 20250601, era: "2025", domain: "D5", paradigms: ["P1"], venue: "CVPR 2026", peer: true, desc: "Comprises 17 scenes with multi-body physical interactions to audit physics-aware dynamic novel view synthesis in 4D models." },
+      { title: "T2VPhysBench: A First-Principles Benchmark for Physical Consistency in Text-to-Video Generation", url: "https://arxiv.org/abs/2505.00337", date: "May 2025", sortKey: 20250504, era: "2025", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2505.00337)", peer: false, desc: "Benchmarks first-principles physical consistency in text-to-video models, moving beyond simplistic everyday prompts and raw pixel MSE or IoU metrics." },
+      { title: "VideoHallu: Evaluating and Mitigating Multi-modal Hallucinations on Synthetic Video Understanding", url: "https://arxiv.org/abs/2505.01481", date: "May 2025", sortKey: 20250503, era: "2025", domain: "D1", paradigms: ["P3"], venue: "NeurIPS 2025", peer: true, desc: "Benchmarks and mitigates MLLM hallucinations on AI-generated synthetic videos, directly auditing reliability errors in automated video critics." },
+      { title: "EWMBench: Evaluating Scene, Motion, and Semantic Quality in Embodied World Models", url: "https://arxiv.org/abs/2505.09694", date: "May 2025", sortKey: 20250502, era: "2025", domain: "D3", paradigms: ["P1", "P3"], venue: "Preprint (arXiv:2505.09694)", peer: false, desc: "AgiBot benchmark evaluating robot manipulation video world models across visual scene consistency, motion correctness, and semantic alignment over 10 sequential tasks." },
+      { title: "WorldEval: World Model as Real-World Robot Policies Evaluator", url: "https://arxiv.org/abs/2505.19017", date: "May 2025", sortKey: 20250501, era: "2025", domain: "D3", paradigms: ["P6"], venue: "Preprint (arXiv:2505.19017)", peer: false, desc: "Evaluates how reliably video world models serve as proxy evaluators for real-world robot policies." },
+      { title: "Morpheus: Benchmarking Physical Reasoning of Video Generative Models with Real Physical Experiments", url: "https://arxiv.org/abs/2504.02918", date: "Apr 2025", sortKey: 20250405, era: "2025", domain: "D1", paradigms: ["P1"], venue: "ICML 2026", peer: true, desc: "Evaluates 2D rigid-body Newtonian mechanics over 130 real-world recorded experiments (>9,000 generated videos) using governing ODE fitting and conservation-law stability." },
+      { title: "PIN-WM: Learning Physics-INformed World Models for Non-Prehensile Manipulation", url: "https://arxiv.org/abs/2504.16693", date: "Apr 2025", sortKey: 20250404, era: "2025", domain: "D3", paradigms: ["P1", "P6"], venue: "RSS 2025", peer: true, desc: "Identifies 3D rigid-body physical dynamics from visual observations to construct physics-informed world models for non-prehensile manipulation." },
+      { title: "WorldScore: A Unified Evaluation Benchmark for World Generation", url: "https://openaccess.thecvf.com/content/ICCV2025/papers/Duan_WorldScore_A_Unified_Evaluation_Benchmark_for_World_Generation_ICCV_2025_paper.pdf", date: "Apr 2025", sortKey: 20250403, era: "2025", domain: "D5", paradigms: ["P1"], venue: "ICCV 2025", peer: true, desc: "Unifies evaluation across 3D, 4D, and video world generators on 3,000 camera-trajectory next-scene examples measuring Structure-from-Motion 3D consistency, controllability, quality, and dynamics." },
+      { title: "Neural Network-Assisted Interval Reachability for Systems with Control Barrier Function-Based Safe Controllers", url: "https://arxiv.org/abs/2504.08249", date: "Apr 2025", sortKey: 20250402, era: "2025", domain: "D6", paradigms: ["P7"], venue: "Preprint (arXiv:2504.08249)", peer: false, desc: "Combines neural network-assisted interval reachability with Control Barrier Function controllers to certify continuous system safety." },
+      { title: "Safe Physics-Informed Machine Learning for Dynamics and Control", url: "https://arxiv.org/abs/2504.12952", date: "Apr 2025", sortKey: 20250401, era: "2025", domain: "SURVEY", paradigms: ["P7", "P1"], venue: "Preprint / Tutorial (arXiv:2504.12952)", peer: false, desc: "Tutorial synthesizing safe physics-informed neural dynamics with uncertainty quantification, reachability analysis, and formal neural network safety verification." },
+      { title: "VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness", url: "https://arxiv.org/abs/2503.21755", date: "Mar 2025", sortKey: 20250307, era: "2025", domain: "D1", paradigms: ["P1", "P3"], venue: "Preprint (arXiv:2503.21755)", peer: false, desc: "Extends VBench from superficial visual quality to automatic evaluation of intrinsic faithfulness, including physics and commonsense." },
+      { title: "PISA Experiments: Exploring Physics Post-Training for Video Diffusion Models by Watching Stuff Drop", url: "https://arxiv.org/abs/2503.09595", date: "Mar 2025", sortKey: 20250306, era: "2025", domain: "D1", paradigms: ["P1", "P3"], venue: "ICML 2025", peer: true, desc: "Studies physics post-training via object freefall using analytically derived drop-time distributions under gravity and perspective geometry." },
+      { title: "Cosmos-Reason1: From Physical Common Sense To Embodied Reasoning", url: "https://arxiv.org/abs/2503.15558", date: "Mar 2025", sortKey: 20250305, era: "2025", domain: "D1", paradigms: ["P3"], venue: "Preprint / NVIDIA Tech Report (arXiv:2503.15558)", peer: false, desc: "Physical-AI reasoning model trained via Physical AI SFT and RL (>8% accuracy gain) on arrow of time and object permanence; used in 'Reason as Reward' mode." },
+      { title: "VideoPhy-2: A Challenging Action-Centric Physical Commonsense Evaluation in Video Generation", url: "https://arxiv.org/abs/2503.06800", date: "Mar 2025", sortKey: 20250304, era: "2025", domain: "D1", paradigms: ["P3"], venue: "ICLR 2026", peer: true, desc: "Action-centric physical commonsense benchmark introducing VideoPhy-2-AutoEval and Joint Physical Consistency (JPC) scoring of physical soundness and explicit rule adherence." },
+      { title: "WISA: World Simulator Assistant for Physics-Aware Text-to-Video Generation", url: "https://arxiv.org/abs/2503.08153", date: "Mar 2025", sortKey: 20250303, era: "2025", domain: "D1", paradigms: ["P1"], venue: "Preprint (arXiv:2503.08153)", peer: false, desc: "Decomposes physical principles into qualitative and quantitative physical properties to guide physics-aware video generation." },
+      { title: "PhysTwin: Physics-Informed Reconstruction and Simulation of Deformable Objects from Videos", url: "https://arxiv.org/abs/2503.17973", date: "Mar 2025", sortKey: 20250302, era: "2025", domain: "D5", paradigms: ["P1"], venue: "ICCV 2025", peer: true, desc: "Reconstructs interactive spring-mass digital twins of deformable objects (ropes, cloth, packages) from sparse videos, verified on reconstruction-resimulation and future prediction." },
+      { title: "Exploring the Evolution of Physics Cognition in Video Generation: A Survey", url: "https://arxiv.org/abs/2503.21765", date: "Mar 2025", sortKey: 20250301, era: "2025", domain: "SURVEY", paradigms: ["P1", "P3"], venue: "Preprint (arXiv:2503.21765)", peer: false, desc: "Traces physics cognition in video world models from basic schematic perception through physics-informed regularization, active 3D simulation rendering, and evaluation benchmarks." },
+      { title: "WorldModelBench: Judging Video Generation Models As World Models", url: "https://arxiv.org/abs/2502.20694", date: "Feb 2025", sortKey: 20250202, era: "2025", domain: "D1", paradigms: ["P3"], venue: "NeurIPS 2025 D&B Spotlight", peer: true, desc: "Evaluates video world models across 350 prompts in 7 domains (robotics, driving, gaming, etc.) on instruction following, commonsense, and physical adherence via a human-trained VILA judge." },
+      { title: "Intuitive Physics Understanding Emerges from Self-Supervised Pretraining on Natural Videos", url: "https://arxiv.org/abs/2502.11831", date: "Feb 2025", sortKey: 20250201, era: "2025", domain: "D2", paradigms: ["P4"], venue: "Preprint (arXiv:2502.11831)", peer: false, desc: "Meta FAIR study evaluating V-JEPA via VoE surprise across IntPhys, GRASP, and InfLevel, achieving 98.30% on IntPhys 1." },
+      { title: "Physics-IQ: Do Generative Video Models Understand Physical Principles?", url: "https://openaccess.thecvf.com/content/WACV2026/papers/Motamed_Do_Generative_Video_Models_Understand_Physical_Principles_WACV_2026_paper.pdf", date: "Jan 2025", sortKey: 20250103, era: "2025", domain: "D1", paradigms: ["P1"], venue: "WACV 2026", peer: true, desc: "Seminal real-world benchmark (396 videos: 66 scenarios × 3 views × 2 takes) spanning solid mechanics, fluids, optics, thermodynamics, and magnetism. Best model scores 24.1% vs. 100% real-video baseline." },
+      { title: "PhysBench: Benchmarking and Enhancing Vision-Language Models for Physical World Understanding", url: "https://proceedings.iclr.cc/paper_files/paper/2025/hash/f38cb4cf9a5eaa92b3cfa481832719c6-Abstract-Conference.html", date: "Jan 2025", sortKey: 20250102, era: "2025", domain: "D1", paradigms: ["P3"], venue: "ICLR 2025", peer: true, desc: "Audits physical world understanding in VLMs and introduces PhysAgent, characterizing the capabilities and limits of VLM-based physical critics." },
+      { title: "Improving Video Generation with Human Feedback (VideoReward)", url: "https://arxiv.org/abs/2501.13918", date: "Jan 2025", sortKey: 20250101, era: "2025", domain: "D1", paradigms: ["P3"], venue: "NeurIPS 2025", peer: true, desc: "Introduces VideoReward, a multi-dimensional VLM reward model trained on large-scale human comparisons that drives SFT, Flow-DPO, and Flow-RWR alignment." },
+      { title: "VideoREPA: Learning Physics for Video Generation through Relational Alignment with Foundation Models", url: "https://www.researchgate.net/publication/411797664_VideoREPA_Learning_Physics_for_Video_Generation_through_Relational_Alignment_with_Foundation_Models", date: "2025", sortKey: 20250003, era: "2025", domain: "D1", paradigms: ["P1", "P4"], venue: "NeurIPS 2025", peer: true, desc: "Aligns token-level spatio-temporal relations in video diffusion models with foundation self-supervised encoders to improve physical consistency." },
+      { title: "Four Principles for Physically Interpretable World Models", url: "https://proceedings.mlr.press/v288/peper25a.html", date: "2025", sortKey: 20250002, era: "2025", domain: "D2", paradigms: ["P7", "P5"], venue: "NeuS 2025 (PMLR 288:66–89)", peer: true, desc: "Articulates four principles enabling downstream safety verification of latent world models: modularized latent spaces, invariant/equivariant encodings, multi-strength physical supervision, and partitioned decoders." },
+      { title: "SaGe-MP: Formal Safety Verification and Refinement for Generative Motion Planners via Certified Local Stabilization", url: "https://www.researchgate.net/publication/395806187_Formal_Safety_Verification_and_Refinement_for_Generative_Motion_Planners_via_Certified_Local_Stabilization", date: "2025", sortKey: 20250001, era: "2025", domain: "D6", paradigms: ["P7"], venue: "Preprint (2025)", peer: false, desc: "Decouples expressive generative motion planners from verification by tracking sampled references with a small neural controller certified via neural network verification (NNV) reachability." },
+      { title: "PhyT2V: LLM-Guided Iterative Self-Refinement for Physics-Grounded Text-to-Video Generation", url: "https://arxiv.org/abs/2412.00596", date: "Dec 2024", sortKey: 20241202, era: "2024", domain: "D1", paradigms: ["P5", "P3"], venue: "CVPR 2025", peer: true, desc: "Iterative self-refinement loop where an LLM audits physical mismatches in generated T2V clips and iteratively refines conditioning prompts to improve adherence to real-world physics." },
+      { title: "ACT-Bench: Towards Action Controllable World Models for Autonomous Driving", url: "https://arxiv.org/abs/2412.05337", date: "Dec 2024", sortKey: 20241201, era: "2024", domain: "D4", paradigms: ["P1", "P6"], venue: "Preprint (arXiv:2412.05337)", peer: false, desc: "Benchmarks action controllability and trajectory fidelity of generative autonomous driving world models." },
+      { title: "NeuS-V: Neuro-Symbolic Evaluation of Text-to-Video Models using Formal Verification", url: "https://arxiv.org/abs/2411.16718", date: "Nov 2024", sortKey: 20241102, era: "2024", domain: "D1", paradigms: ["P5", "P7"], venue: "CVPR 2025", peer: true, desc: "Base work applying formal model checking to video evaluation: compiles prompts into temporal-logic specifications and verifies them against a probabilistic video automaton using STORM." },
+      { title: "How Far Is Video Generation from World Model: A Physical Law Perspective", url: "https://arxiv.org/abs/2411.02385", date: "Nov 2024", sortKey: 20241101, era: "2024", domain: "D1", paradigms: ["P1"], venue: "ICML 2025", peer: true, desc: "Landmark Box2D mechanics study showing data scaling (30K to 3M) drives DiT-L ID error to 0.012 while OOD error stays 0.427, exposing case-based memorization (color > size > velocity > shape)." },
+      { title: "PhyGenBench & PhyGenEval: Towards World Simulator", url: "https://arxiv.org/abs/2410.05363", date: "Oct 2024", sortKey: 20241003, era: "2024", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2410.05363)", peer: false, desc: "160 prompts spanning 27 physical laws paired with PhyGenEval, an automated hierarchical evaluator incorporating Physics Order Verification and Overall Naturalness Evaluation." },
+      { title: "WorldSimBench: Towards Video Generation Models as World Simulators", url: "https://icml.cc/virtual/2025/poster/44315", date: "Oct 2024", sortKey: 20241002, era: "2024", domain: "D3", paradigms: ["P6", "P3"], venue: "ICML 2025", peer: true, desc: "Dual-track benchmark pairing Explicit Perceptual Evaluation with Implicit Manipulative Evaluation converting generated videos into CALVIN control signals." },
+      { title: "EVA-Bench: Embodied Video Anticipation Benchmark", url: "https://arxiv.org/abs/2410.15461", date: "Oct 2024", sortKey: 20241001, era: "2024", domain: "D3", paradigms: ["P6"], venue: "Preprint (arXiv:2410.15461)", peer: false, desc: "Benchmarks embodied video anticipation and verifies whether predicted visual states convert into executable physical actions." },
+      { title: "PhysGen: Rigid-Body Physics-Grounded Image-to-Video Generation", url: "https://shaoweiliu.web.illinois.edu/eccv2024_physgen_arxiv.pdf", date: "Sep 2024", sortKey: 20240901, era: "2024", domain: "D5", paradigms: ["P5", "P1"], venue: "ECCV 2024", peer: true, desc: "Three-stage pipeline decoupling image-based physics understanding, model-based rigid-body simulation, and dynamics-conditioned generative rendering." },
+      { title: "T2V-CompBench: A Comprehensive Benchmark for Compositional Text-to-Video Generation", url: "https://openaccess.thecvf.com/content/CVPR2025/papers/Sun_T2V-CompBench_A_Comprehensive_Benchmark_for_Compositional_Text-to-video_Generation_CVPR_2025_paper.pdf", date: "Jul 2024", sortKey: 20240701, era: "2024", domain: "D1", paradigms: ["P1", "P3"], venue: "CVPR 2025", peer: true, desc: "Evaluates 1,400 prompts across 7 compositional categories—including physical object interactions, motion binding, and dynamic attribute binding." },
+      { title: "ChronoMagic-Bench: A Benchmark for Metamorphic Evaluation of Text-to-Time-lapse Video Generation", url: "https://arxiv.org/abs/2406.18522", date: "Jun 2024", sortKey: 20240603, era: "2024", domain: "D1", paradigms: ["P1", "P3"], venue: "NeurIPS 2024 D&B Spotlight", peer: true, desc: "Evaluates physical pertinence and large-amplitude metamorphic state transitions in time-lapse video generation alongside the 460K-clip ChronoMagic-Pro dataset." },
+      { title: "VideoPhy: Evaluating Physical Commonsense for Video Generation", url: "https://arxiv.org/abs/2406.03520", date: "Jun 2024", sortKey: 20240602, era: "2024", domain: "D1", paradigms: ["P3"], venue: "ICLR 2025", peer: true, desc: "Foundational physical commonsense benchmark for everyday material interactions paired with the VideoCon-Physics automated evaluator." },
+      { title: "VideoScore: Building Automatic Metrics to Simulate Fine-Grained Human Feedback for Video Generation", url: "https://arxiv.org/abs/2406.15252", date: "Jun 2024", sortKey: 20240601, era: "2024", domain: "D1", paradigms: ["P3"], venue: "Preprint (arXiv:2406.15252)", peer: false, desc: "Automated multi-aspect video quality evaluator establishing baseline human-aligned scoring for generated videos." },
+      { title: "PhyRecon: Physically Plausible Neural Scene Reconstruction", url: "https://arxiv.org/abs/2404.16666", date: "Apr 2024", sortKey: 20240402, era: "2024", domain: "D5", paradigms: ["P1"], venue: "NeurIPS 2024", peer: true, desc: "Incorporates a differentiable particle-based physical simulator into multi-view neural 3D reconstruction to enforce physically plausible scene geometry." },
+      { title: "PhysDreamer: Physics-Based Interaction with 3D Objects via Video Generation", url: "https://arxiv.org/abs/2404.13026", date: "Apr 2024", sortKey: 20240401, era: "2024", domain: "D5", paradigms: ["P1"], venue: "Preprint (arXiv:2404.13026)", peer: false, desc: "Couples 3D Gaussian representations with MPM continuum simulation and distills object dynamics priors from video generation models for interactive 3D physics." },
+      { title: "Spring-Gaus: Reconstruction and Simulation of Elastic Objects with Spring-Mass 3D Gaussians", url: "https://arxiv.org/abs/2403.09434", date: "Mar 2024", sortKey: 20240301, era: "2024", domain: "D5", paradigms: ["P1"], venue: "ECCV 2024", peer: true, desc: "Embeds a differentiable 3D spring-mass dynamics model inside 3D Gaussians to identify elastic parameters from multi-view video and simulate future interactions." },
+      { title: "GRASP: A Novel Benchmark for Evaluating Language Grounding and Situated Physics Understanding", url: "https://arxiv.org/abs/2311.09048", date: "Nov 2023", sortKey: 20231103, era: "BASE", domain: "D2", paradigms: ["P4", "P3"], venue: "IJCAI 2024", peer: true, desc: "Two-level visual-language grounding and VoE physical plausibility benchmark with randomized scene variations, widely adopted to test both MLLMs and V-JEPA latent predictors." },
+      { title: "PhysGaussian: Physics-Integrated 3D Gaussians for Generative Dynamics", url: "https://arxiv.org/abs/2311.12198", date: "Nov 2023", sortKey: 20231102, era: "BASE", domain: "D5", paradigms: ["P1"], venue: "CVPR 2024 Highlight", peer: true, desc: "Base work unifying Material Point Method (MPM) continuum mechanics directly with anisotropic 3D Gaussians so deformation and visual synthesis evolve consistently." },
+      { title: "VBench: Comprehensive Benchmark Suite for Video Generative Models", url: "https://arxiv.org/abs/2311.17982", date: "Nov 2023", sortKey: 20231101, era: "BASE", domain: "D1", paradigms: ["P1", "P3"], venue: "CVPR 2024 Highlight", peer: true, desc: "Foundational hierarchical video generation benchmark suite establishing quality and temporal consistency baselines preceding VBench-2.0." },
+      { title: "EvalCrafter: Benchmarking and Evaluating Large Video Generation Models", url: "https://arxiv.org/abs/2310.11440", date: "Oct 2023", sortKey: 20231002, era: "BASE", domain: "D1", paradigms: ["P1", "P3"], venue: "Preprint / Tech Report (arXiv:2310.11440)", peer: false, desc: "Early multi-metric video generation evaluation suite serving as a foundational realism baseline for later physical-consistency evaluators." },
+      { title: "CLEVRER-Humans: Human-Annotated Causal Event Graphs for Physical Reasoning", url: "https://arxiv.org/pdf/2310.03635", date: "Oct 2023", sortKey: 20231001, era: "BASE", domain: "D7", paradigms: ["P2", "P5"], venue: "Preprint (arXiv:2310.03635)", peer: false, desc: "Extends CLEVRER collision videos with dense human-annotated causal event graphs for evaluating causal attribution." },
+      { title: "Conformal Prediction for Uncertainty-Aware Planning with Diffusion Dynamics Model", url: "https://openreview.net/forum?id=VeO03T59Sh&noteId=aIFHcUCTzJ", date: "Sep 2023", sortKey: 20230901, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "NeurIPS 2023", peer: true, desc: "Pairs learned diffusion dynamics models with distribution-free conformal prediction to provide probabilistic uncertainty bounds for closed-loop planning." },
+      { title: "Physion++: Evaluating Physical Scene Understanding that Requires Online Inference of Different Physical Properties", url: "https://arxiv.org/abs/2306.15668", date: "Jun 2023", sortKey: 20230601, era: "BASE", domain: "D7", paradigms: ["P1", "P4"], venue: "NeurIPS 2023 D&B", peer: true, desc: "Extends Physion to require online inference of hidden non-visual physical properties from observed interactions before predicting physical outcomes." },
+      { title: "Neural Lyapunov Control for Discrete-Time Systems", url: "https://arxiv.org/abs/2305.06547", date: "May 2023", sortKey: 20230501, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "Preprint (arXiv:2305.06547)", peer: false, desc: "Extends certified neural Lyapunov stability verification to discrete-time learned dynamical systems." },
+      { title: "PAC-NeRF: Physics Augmented Continuum Neural Radiance Fields", url: "https://arxiv.org/abs/2303.05512", date: "Mar 2023", sortKey: 20230301, era: "BASE", domain: "D5", paradigms: ["P1"], venue: "Preprint / 2023 (arXiv:2303.05512)", peer: false, desc: "Base differentiable-continuum NeRF performing geometry-agnostic system identification of geometric and physical properties from multi-view dynamic scenes." },
+      { title: "Safe Control with Learned Certificates: A Survey of Neural Lyapunov, Barrier, and Contraction Methods", url: "https://arxiv.org/abs/2202.11762", date: "2023", sortKey: 20230001, era: "BASE", domain: "SURVEY", paradigms: ["P7"], venue: "IEEE TRO 2023", peer: true, desc: "Foundational survey of formal verification and synthesis methods for neural Lyapunov stability, Control Barrier safety invariance, and contraction certificates over learned physical dynamics." },
+      { title: "Physics-Informed Model-Based Reinforcement Learning", url: "https://arxiv.org/abs/2212.02179", date: "Dec 2022", sortKey: 20221201, era: "BASE", domain: "D6", paradigms: ["P1"], venue: "Preprint (arXiv:2212.02179)", peer: false, desc: "Integrates Hamiltonian and Lagrangian mechanical inductive biases into MBRL dynamics models to evaluate physical consistency and sample efficiency." },
+      { title: "InfLevel: Benchmarking Progress to Infant-Level Physical Reasoning in AI", url: "https://openreview.net/forum?id=9NjqD9i48M", date: "Oct 2022", sortKey: 20221002, era: "BASE", domain: "D2", paradigms: ["P4"], venue: "TMLR 2022", peer: true, desc: "Evaluation-only VoE benchmark pairing ~5,700 real infant-cognition lab videos (InfLevel-Lab) with AI2-THOR InfLevel-Sim across Continuity, Solidity, and Gravity." },
+      { title: "Safe Planning in Dynamic Environments Using Conformal Prediction", url: "https://arxiv.org/abs/2210.10254", date: "Oct 2022", sortKey: 20221001, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "IEEE RA-L 2023", peer: true, desc: "Foundational framework computing distribution-free conformal prediction regions around neural trajectory predictors inside convex MPC, guaranteeing closed-loop safety at user-defined probabilities." },
+      { title: "PLATO: Intuitive Physics Learning in a Deep-Learning Model Inspired by Developmental Psychology", url: "https://deepmind.google/blog/intuitive-physics-learning-in-a-deep-learning-model-inspired-by-developmental-psychology/", date: "Jul 2022", sortKey: 20220701, era: "BASE", domain: "D7", paradigms: ["P4"], venue: "Nature Human Behaviour 2022", peer: true, desc: "DeepMind object-centric predictive model explicitly individuating objects; evaluated via VoE on the Physical Concepts dataset of physically plausible and implausible events." },
+      { title: "ComPhy: Compositional Physical Reasoning of Objects and Events from Videos", url: "https://arxiv.org/abs/2205.01089", date: "May 2022", sortKey: 20220501, era: "BASE", domain: "D7", paradigms: ["P2", "P5"], venue: "ICLR 2022 (extended IEEE TPAMI 2025)", peer: true, desc: "Tests few-shot compositional inference of hidden intrinsic properties (mass and electric charge) from 4 reference videos + 1 target video across factual, predictive, and counterfactual tasks." },
+      { title: "Kubric: A Scalable Dataset Generator", url: "https://arxiv.org/abs/2203.03570", date: "Mar 2022", sortKey: 20220301, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "CVPR 2022", peer: true, desc: "Open-source PyBullet + Blender scalable simulator producing exact ground-truth object segmentations, depth, normals, and optical flow foundational to later benchmarks like WorldBench." },
+      { title: "GoTube: Scalable Statistical Verification of Continuous-Depth Models", url: "https://ojs.aaai.org/index.php/AAAI/article/view/20631", date: "Jul 2021", sortKey: 20210702, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "AAAI 2022", peer: true, desc: "JAX-tensorized stochastic reachability verifier for Neural ODEs using probabilistic local Lipschitz caps to construct tight bounding tubes over long horizons." },
+      { title: "Verisig 2.0: Verification of Neural Network Controllers Using Taylor Model Preconditioning", url: "https://www.cis.upenn.edu/~alur/CAV21.pdf", date: "Jul 2021", sortKey: 20210701, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "CAV 2021", peer: true, desc: "Advances base Verisig with Taylor-model preconditioning to verify safety properties of hybrid continuous-time physical systems with neural controllers." },
+      { title: "POLAR: A Polynomial Arithmetic Framework for Verifying Neural-Network Controlled Systems", url: "https://arxiv.org/abs/2106.13867", date: "Jun 2021", sortKey: 20210602, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "ATVA 2022", peer: true, desc: "Polynomial arithmetic reachability framework certifying closed-loop safety properties of neural-network controlled physical systems." },
+      { title: "Physion: Evaluating Physical Prediction from Vision in Humans and Machines", url: "https://arxiv.org/abs/2106.08261", date: "Jun 2021", sortKey: 20210601, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "NeurIPS 2021 D&B", peer: true, desc: "Landmark realistic 3D visual physics-prediction benchmark demonstrating that neural models fall substantially short of humans at forecasting physical outcomes." },
+      { title: "CRAFT: A Benchmark for Causal Reasoning About Forces and inTeractions", url: "https://arxiv.org/abs/2012.04293", date: "Dec 2020", sortKey: 20201201, era: "BASE", domain: "D7", paradigms: ["P2"], venue: "Findings of ACL 2022", peer: true, desc: "2D simulated physics VQA benchmark (10 scene layouts, 65 question types) testing causal force attribution (causing, enabling, preventing) and counterfactual analysis." },
+      { title: "Rapid Trial-and-Error Learning with Simulation Supports Flexible Tool Use and Physical Reasoning", url: "https://www.pnas.org/doi/10.1073/pnas.1912341117", date: "Nov 2020", sortKey: 20201101, era: "BASE", domain: "D7", paradigms: ["P6"], venue: "PNAS 2020", peer: true, desc: "Investigates rapid trial-and-error learning coupled with internal physical simulation to support flexible tool use and interactive physical reasoning." },
+      { title: "MeshGraphNets: Learning Mesh-Based Simulation with Graph Networks", url: "https://arxiv.org/abs/2010.03409", date: "Oct 2020", sortKey: 20201001, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "ICLR 2021", peer: true, desc: "Base learned mesh-space graph simulator verifying accurate physical rollouts over mesh-discretized dynamical systems." },
+      { title: "Neural Lyapunov Control", url: "https://arxiv.org/abs/2005.00611", date: "May 2020", sortKey: 20200501, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "Preprint / Archive (arXiv:2005.00611)", peer: false, desc: "Foundational work learning and verifying neural Lyapunov functions to certify nonlinear dynamical stability." },
+      { title: "AI Feynman: A Physics-Inspired Method for Symbolic Regression", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7159912/", date: "Apr 2020", sortKey: 20200401, era: "BASE", domain: "D6", paradigms: ["P5", "P1"], venue: "Science Advances 2020", peer: true, desc: "Uses physical inductive biases inside neural-guided symbolic regression to recover and symbolically verify exact closed-form equations from observational data." },
+      { title: "PhyDNet: Disentangling Physical Dynamics from Unknown Factors for Unsupervised Video Prediction", url: "https://arxiv.org/abs/2003.01460", date: "Mar 2020", sortKey: 20200302, era: "BASE", domain: "D2", paradigms: ["P1"], venue: "CVPR 2020", peer: true, desc: "Foundational latent video world model disentangling PDE-constrained dynamics (PhyCell using data-assimilation prediction-correction) from residual appearance (ConvLSTM)." },
+      { title: "Lagrangian Neural Networks (LNN)", url: "https://arxiv.org/html/2003.04630", date: "Mar 2020", sortKey: 20200301, era: "BASE", domain: "D6", paradigms: ["P1"], venue: "ICLR 2020 Workshop", peer: true, desc: "Encodes Euler-Lagrange priors directly into neural networks for conservative dynamical systems without requiring canonical coordinates." },
+      { title: "Learning to Simulate Complex Physics with Graph Networks (GNS)", url: "https://arxiv.org/abs/2002.09405", date: "Feb 2020", sortKey: 20200201, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "ICML 2020", peer: true, desc: "Foundational graph-network physics simulator demonstrating accurate learned simulation of complex multi-particle dynamical systems." },
+      { title: "Learning for Safety-Critical Control with Control Barrier Functions", url: "https://arxiv.org/abs/1912.10099", date: "Dec 2019", sortKey: 20191201, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "Preprint / Archive (arXiv:1912.10099)", peer: false, desc: "Base work integrating learned dynamics uncertainty into Control Barrier Function (CBF) safety filters for safety-critical physical control." },
+      { title: "CATER: A Diagnostic Dataset for Compositional Actions and TEmporal Reasoning", url: "https://arxiv.org/abs/1910.04744", date: "Oct 2019", sortKey: 20191002, era: "BASE", domain: "D7", paradigms: ["P4"], venue: "ICLR 2020 Oral", peer: true, desc: "Diagnostic video benchmark isolating compositional spatio-temporal object reasoning and state tracking over occluded dynamics." },
+      { title: "CLEVRER: CoLlision Events for Video REpresentation and Reasoning", url: "https://arxiv.org/abs/1910.01442", date: "Oct 2019", sortKey: 20191001, era: "BASE", domain: "D7", paradigms: ["P2", "P5"], venue: "ICLR 2020 Oral Spotlight", peer: true, desc: "Landmark causal collision-video benchmark separating descriptive, explanatory, predictive, and counterfactual (37,253 questions) tasks alongside Neuro-Symbolic Dynamic Reasoning (NS-DR)." },
+      { title: "Hamiltonian Generative Networks (HGN)", url: "https://arxiv.org/abs/1909.13789", date: "Sep 2019", sortKey: 20190903, era: "BASE", domain: "D2", paradigms: ["P1"], venue: "ICLR 2020", peer: true, desc: "Base generative world model learning Hamiltonian phase-space dynamics from raw pixels to support physically coherent rollouts." },
+      { title: "Symplectic ODE-Net: Learning Hamiltonian Dynamics with Control", url: "https://arxiv.org/pdf/1909.12077", date: "Sep 2019", sortKey: 20190902, era: "BASE", domain: "D6", paradigms: ["P1"], venue: "ICLR 2020", peer: true, desc: "Extends Hamiltonian ODE networks to actuated control systems, enforcing physically consistent controlled energy dynamics." },
+      { title: "CoPhy: Counterfactual Learning of Physical Dynamics", url: "https://arxiv.org/abs/1909.12000", date: "Sep 2019", sortKey: 20190901, era: "BASE", domain: "D7", paradigms: ["P2"], venue: "ICLR 2020", peer: true, desc: "Base 3D counterfactual dynamics benchmark testing whether models can predict object trajectories under gravity after counterfactual interventions on initial conditions." },
+      { title: "PHYRE: A New Benchmark for Physical Reasoning", url: "https://arxiv.org/abs/1908.05656", date: "Aug 2019", sortKey: 20190801, era: "BASE", domain: "D7", paradigms: ["P6"], venue: "NeurIPS 2019", peer: true, desc: "Goal-directed 2D physical reasoning benchmark under gravity requiring agents to select initial conditions that achieve target physical goal states." },
+      { title: "ReachNN: Reachability Analysis of Neural-Network Controlled Systems", url: "https://arxiv.org/abs/1906.10654", date: "Jun 2019", sortKey: 20190602, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "Preprint / Archive (arXiv:1906.10654)", peer: false, desc: "Base reachability analyzer for neural-network controlled continuous dynamical systems (subsequently extended to ReachNN*)." },
+      { title: "Hamiltonian Neural Networks (HNN)", url: "https://arxiv.org/abs/1906.01563", date: "Jun 2019", sortKey: 20190601, era: "BASE", domain: "D6", paradigms: ["P1"], venue: "NeurIPS 2019", peer: true, desc: "Seminal base architecture embedding Hamilton's equations into the network structure so energy conservation is enforced architecturally rather than through soft loss terms." },
+      { title: "Deep Lagrangian Networks (DeLaN): Using Physics as Model Prior for Deep Learning", url: "https://arxiv.org/abs/1907.04490", date: "2019", sortKey: 20190002, era: "BASE", domain: "D6", paradigms: ["P1"], venue: "ICLR 2019", peer: true, desc: "Base rigid-body dynamics architecture embedding Lagrangian mechanics as a structural model prior inside deep learning." },
+      { title: "ADEPT: Modeling Expectation Violation in Intuitive Physics with Coarse Probabilistic Object Representations", url: "https://proceedings.neurips.cc/paper/2019/hash/e88f243bf341ded9b4ced444795c3f17-Abstract.html", date: "2019", sortKey: 20190001, era: "BASE", domain: "D7", paradigms: ["P4"], venue: "NeurIPS 2019", peer: true, desc: "Introduces the ADEPT VoE dataset paired with a coarse probabilistic object-state physics model predicting expectation violations." },
+      { title: "Verisig: Verifying Safety Properties of Hybrid Systems with Neural Network Controllers", url: "https://arxiv.org/abs/1811.01828", date: "Nov 2018", sortKey: 20181101, era: "BASE", domain: "D6", paradigms: ["P7"], venue: "Preprint (arXiv:1811.01828)", peer: false, desc: "Foundational formal verifier translating sigmoid/tanh neural network controllers into hybrid automata for continuous-time safety reachability." },
+      { title: "ShapeStacks: Learning Vision-Based Physical Intuition for Generalised Object Stacking", url: "https://arxiv.org/abs/1804.08018", date: "Apr 2018", sortKey: 20180401, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "ECCV 2018", peer: true, desc: "MuJoCo-generated dataset and stability predictors testing visual physical intuition on taller unseen stack heights and counterbalanced structures." },
+      { title: "IntPhys / IntPhys 2019: A Benchmark for Visual Intuitive Physics Understanding", url: "https://arxiv.org/abs/1803.07616", date: "Mar 2018", sortKey: 20180301, era: "BASE", domain: "D2", paradigms: ["P4"], venue: "IEEE TPAMI 2022", peer: true, desc: "Base work formalizing the matched possible/impossible quadruplet VoE protocol and model-based surprise evaluation for unsupervised visual world models." },
+      { title: "Visual Interaction Networks (VIN): Learning a Physics Simulator from Video", url: "https://proceedings.neurips.cc/paper/2017/file/8cbd005a556ccd4211ce43f309bc0eac-Paper.pdf", date: "2017", sortKey: 20170001, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "NeurIPS 2017", peer: true, desc: "Couples a convolutional visual front-end with an Interaction Network dynamics predictor to learn and verify physical rollouts directly from raw video." },
+      { title: "A Compositional Object-Based Approach to Learning Physical Dynamics (Neural Physics Engine)", url: "https://arxiv.org/abs/1612.00341", date: "Dec 2016", sortKey: 20161202, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "ICLR 2017", peer: true, desc: "Base compositional object-centric neural dynamics model factoring physical evolution across pairwise object interactions." },
+      { title: "Interaction Networks for Learning about Objects, Relations and Physics", url: "https://arxiv.org/abs/1612.00222", date: "Dec 2016", sortKey: 20161201, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "NeurIPS 2016", peer: true, desc: "Foundational relational graph network receiving object and relation states and trained on next-state physical dynamics prediction." },
+      { title: "Physics 101: Learning Physical Object Properties from Unlabeled Videos", url: "https://phys101.csail.mit.edu/papers/phys101_bmvc.pdf", date: "Sep 2016", sortKey: 20160901, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "BMVC 2016", peer: true, desc: "Real-world video benchmark and visual learning framework for inferring latent physical object properties from unlabeled physical-interaction videos." },
+      { title: "SINDy: Discovering Governing Equations from Data by Sparse Identification of Nonlinear Dynamical Systems", url: "https://www.pnas.org/doi/10.1073/pnas.1517384113", date: "Apr 2016", sortKey: 20160401, era: "BASE", domain: "D6", paradigms: ["P5", "P1"], venue: "PNAS 2016", peer: true, desc: "Base sparse-regression equation-discovery method extracting and symbolically verifying exact governing nonlinear dynamical equations from data." },
+      { title: "Learning Physical Intuition of Block Towers by Example", url: "https://arxiv.org/abs/1603.01312", date: "Mar 2016", sortKey: 20160301, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "ICML 2016", peer: true, desc: "Early deep CNN study verifying block-tower stability and trajectory prediction from 3D game-engine renders, generalizing to taller towers and real wooden blocks." },
+      { title: "Galileo: Perceiving Physical Object Properties by Integrating a Physics Engine with Deep Learning", url: "https://proceedings.neurips.cc/paper/2015/hash/d09bf41544a3365a46c9077ebb5e35c3-Abstract.html", date: "Dec 2015", sortKey: 20151201, era: "BASE", domain: "D7", paradigms: ["P1", "P5"], venue: "NeurIPS 2015", peer: true, desc: "Base hybrid model integrating a 3D physics engine with deep learning recognition to infer physical object properties from real-world videos." },
+      { title: "Simulation as an Engine of Physical Scene Understanding (Intuitive Physics Engine)", url: "https://www.pnas.org/doi/10.1073/pnas.1306572110", date: "Oct 2013", sortKey: 20131001, era: "BASE", domain: "D7", paradigms: ["P1"], venue: "PNAS 2013", peer: true, desc: "Seminal cognitive-science base work establishing the Intuitive Physics Engine (IPE)—approximate probabilistic forward simulation over 3D geometry and Newtonian forces (ρ = 0.89 with human judgments)." }
+    ];
+
+    const state = {
+      selectedDomain: "ALL",
+      selectedParadigm: "ALL",
+      selectedEra: "ALL",
+      selectedVenue: "ALL",
+      searchQuery: "",
+      sortOrder: "DESC",
+      viewMode: "CARDS",
+      visibleLimit: 24,
+      inspectorParadigm: "P1",
+      inspectorDomain: "ALL",
+      gapGroup: "all",
+      timelineMode: "paradigm",
+      diagMode: "identifiability"
+    };
+
+    function wrapChartLabel(label, maxLen = 18) {
+      if (label.length <= maxLen) return label;
+      const words = label.split(" ");
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        if ((current + " " + word).trim().length <= maxLen) {
+          current = (current + " " + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    const DOMAIN_MAP = Object.fromEntries(DOMAINS.map(d => [d.id, d]));
+    const PARADIGM_MAP = Object.fromEntries(PARADIGMS.map(p => [p.id, p]));
+
+    function updateCatalogCounts() {
+      const totalEl = document.querySelector("section .font-mono-code.text-2xl.text-\\[\\#0F5C6E\\]");
+      if (totalEl) totalEl.textContent = String(PAPERS.length);
+    }
+
+    function renderTaxonomyMatrix() {
+      const grid = document.getElementById("taxonomy-grid");
+      const activeDomains = DOMAINS.filter(d => d.id !== "SURVEY");
+
+      let html = `<div class="grid grid-cols-[210px_repeat(7,minmax(90px,1fr))] gap-1.5 items-stretch">`;
+      html += `<div class="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E2D8] flex flex-col justify-center">
+        <span class="text-[11px] font-mono-code uppercase text-[#6B7685]">Domain ↓ / Paradigm →</span>
+      </div>`;
+
+      for (const p of PARADIGMS) {
+        const isSelected = state.inspectorParadigm === p.id && state.inspectorDomain === "ALL";
+        html += `<button type="button" data-col-paradigm="${p.id}" class="matrix-p-header p-2.5 rounded-lg border text-left transition-all cursor-pointer ${isSelected ? "bg-[#0F5C6E] text-white border-[#0F5C6E]" : "bg-[#FAF8F5] text-[#1E242B] border-[#E6E2D8] hover:border-[#0F5C6E]"}">
+          <div class="text-xs font-mono-code font-bold">${p.id}</div>
+          <div class="text-[11px] leading-snug mt-0.5 opacity-90">${p.short.replace(p.id + ": ", "")}</div>
+        </button>`;
+      }
+
+      for (const d of activeDomains) {
+        const rowCount = PAPERS.filter(item => item.domain === d.id).length;
+        const isRowActive = state.inspectorDomain === d.id && state.inspectorParadigm === "ALL";
+        html += `<button type="button" data-row-domain="${d.id}" class="matrix-d-header p-2.5 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${isRowActive ? "bg-[#0F5C6E] text-white border-[#0F5C6E]" : "bg-[#FAF8F5] text-[#1E242B] border-[#E6E2D8] hover:border-[#0F5C6E]"}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm shrink-0">${d.icon}</span>
+            <span class="text-xs font-semibold truncate">${d.short}</span>
+          </div>
+          <span class="text-[11px] font-mono-code px-1.5 py-0.5 rounded ${isRowActive ? "bg-white/20 text-white" : "bg-white text-[#525D6B] border border-[#E6E2D8]"}">${rowCount}</span>
+        </button>`;
+
+        for (const p of PARADIGMS) {
+          const count = PAPERS.filter(item => item.domain === d.id && item.paradigms.includes(p.id)).length;
+          const isCellActive = state.inspectorDomain === d.id && state.inspectorParadigm === p.id;
+          let bgStyle = "bg-white text-[#9AA3AF] border-[#ECE8DF]";
+          if (count >= 15) bgStyle = "bg-[#0F5C6E] text-white border-[#0F5C6E] font-bold";
+          else if (count >= 8) bgStyle = "bg-[#2C7D8F] text-white border-[#2C7D8F] font-semibold";
+          else if (count >= 4) bgStyle = "bg-[#9AC7D1] text-[#123842] border-[#84B8C4] font-semibold";
+          else if (count >= 1) bgStyle = "bg-[#EBF4F6] text-[#0F5C6E] border-[#CBE3E8] font-medium";
+
+          html += `<button type="button" data-cell-domain="${d.id}" data-cell-paradigm="${p.id}" class="matrix-cell rounded-lg border p-2 flex flex-col items-center justify-center cursor-pointer ${bgStyle} ${isCellActive ? "ring-2 ring-[#B85D3B] ring-offset-1" : ""}">
+            <span class="text-sm font-mono-code">${count > 0 ? count : "·"}</span>
+            <span class="text-[10px] opacity-80">${count === 1 ? "work" : count > 1 ? "works" : ""}</span>
+          </button>`;
+        }
+      }
+
+      html += `</div>`;
+      grid.innerHTML = html;
+
+      grid.querySelectorAll("[data-col-paradigm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.inspectorParadigm = btn.dataset.colParadigm;
+          state.inspectorDomain = "ALL";
+          renderTaxonomyMatrix();
+          updateInspector();
+        });
+      });
+
+      grid.querySelectorAll("[data-row-domain]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.inspectorDomain = btn.dataset.rowDomain;
+          state.inspectorParadigm = "ALL";
+          renderTaxonomyMatrix();
+          updateInspector();
+        });
+      });
+
+      grid.querySelectorAll("[data-cell-domain]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.inspectorDomain = btn.dataset.cellDomain;
+          state.inspectorParadigm = btn.dataset.cellParadigm;
+          renderTaxonomyMatrix();
+          updateInspector();
+        });
+      });
+    }
+
+    function updateInspector() {
+      const badge = document.getElementById("inspector-badge");
+      const subbadge = document.getElementById("inspector-subbadge");
+      const title = document.getElementById("inspector-title");
+      const mech = document.getElementById("inspector-mechanism");
+      const lineage = document.getElementById("inspector-lineage");
+      const blind = document.getElementById("inspector-blindspots");
+      const countEl = document.getElementById("inspector-count");
+
+      const dObj = state.inspectorDomain !== "ALL" ? DOMAIN_MAP[state.inspectorDomain] : null;
+      const pObj = state.inspectorParadigm !== "ALL" ? PARADIGM_MAP[state.inspectorParadigm] : null;
+
+      const matching = PAPERS.filter(item => {
+        const dOk = !dObj || item.domain === dObj.id;
+        const pOk = !pObj || item.paradigms.includes(pObj.id);
+        return dOk && pOk;
+      });
+      countEl.textContent = String(matching.length);
+
+      if (dObj && pObj) {
+        badge.textContent = `${dObj.id} × ${pObj.id}`;
+        subbadge.textContent = "Domain × Paradigm Intersection";
+        title.textContent = `${pObj.short} in ${dObj.short}`;
+        mech.textContent = `${pObj.mechanism} Applied to: ${dObj.desc}`;
+        const sampleTitles = matching.slice(0, 4).map(m => `${m.title.split(":")[0]} (${m.date})`).join(", ");
+        lineage.textContent = sampleTitles || "No direct primary entries in this exact cell.";
+        blind.textContent = pObj.blindspots;
+      } else if (pObj) {
+        badge.textContent = pObj.short;
+        subbadge.textContent = "Verification Paradigm Specification";
+        title.textContent = pObj.name;
+        mech.textContent = pObj.mechanism;
+        lineage.textContent = pObj.lineage;
+        blind.textContent = pObj.blindspots;
+      } else if (dObj) {
+        badge.textContent = `${dObj.icon} ${dObj.short}`;
+        subbadge.textContent = "World Model Domain Overview";
+        title.textContent = dObj.name;
+        mech.textContent = dObj.desc;
+        const sampleTitles = matching.slice(0, 5).map(m => `${m.title.split(":")[0]} (${m.date})`).join(", ");
+        lineage.textContent = sampleTitles;
+        blind.textContent = "Requires multi-paradigm auditing: visual/latent rollout accuracy alone does not verify physical laws, counterfactual sensitivity, or closed-loop safety.";
+      }
+    }
+
+    let empiricalGapChart = null;
+    let timelineChart = null;
+    let diagnosticLabChart = null;
+
+    const GAP_DATASETS = {
+      all: {
+        labels: [
+          "Physion-Eval Egocentric Glitch-Free",
+          "PhyCoVE Hidden Parameter Edit CF",
+          "What-If World Subtle Causal Pass",
+          "Physion-Eval Exocentric Glitch-Free",
+          "Physics-IQ Best Model vs Real",
+          "SciWorldBench Top Paired Accuracy",
+          "What-If World Pronounced Causal Pass",
+          "IntPhys 2 V-JEPA 2 Moving Camera",
+          "IntPhys 1 V-JEPA Static Camera"
+        ],
+        values: [6.5, 1.9, 14.2, 16.7, 24.1, 24.8, 40.4, 57.5, 98.3],
+        colors: ["#B85D3B", "#B85D3B", "#B85D3B", "#C87353", "#D4886A", "#D4886A", "#3B7A8C", "#2C7D8F", "#0F5C6E"],
+        takeaway: "<strong>Key Takeaway:</strong> Even late-2026 frontier generators produce human-identifiable glitches in 83.3% of exocentric clips (16.7% glitch-free) and achieve only 1.9% counterfactual fidelity on hidden parameter edits (mass, stiffness, density, flow rate) in <em>PhyCoVE</em>."
+      },
+      causal: {
+        labels: [
+          "PhyCoVE Parameter Edits (Mass/Friction)",
+          "PhyCoVE Overall Counterfactual Fidelity",
+          "What-If World Subtle Physics Primitives",
+          "SciWorldBench Paired Scientific Accuracy",
+          "What-If World Pronounced Visual Changes"
+        ],
+        values: [1.9, 13.4, 14.2, 24.8, 40.4],
+        colors: ["#B85D3B", "#C87353", "#D4886A", "#3B7A8C", "#0F5C6E"],
+        takeaway: "<strong>Counterfactual Bottleneck (P2):</strong> Frontier models follow visually prominent surface edits (40.4%) nearly 3× more often than subtle physical constraints (14.2%) and capture just ~1/7 (CF = 0.134) of required physical change under counterfactual interventions."
+      },
+      realism: {
+        labels: [
+          "Physion-Eval Egocentric Glitch-Free",
+          "Physion-Eval Exocentric Glitch-Free",
+          "Physics-IQ Best Model Score",
+          "IntPhys 2 V-JEPA 2 (Moving Camera)",
+          "IntPhys 1 V-JEPA (Static Camera)",
+          "Physics-IQ Real Video Baseline"
+        ],
+        values: [6.5, 16.7, 24.1, 57.5, 98.3, 100.0],
+        colors: ["#B85D3B", "#C87353", "#D4886A", "#3B7A8C", "#0F5C6E", "#2B6443"],
+        takeaway: "<strong>Perceptual &amp; VoE Collapse (P1/P4):</strong> V-JEPA reaches 98.3% on synthetic static-camera IntPhys 1 but drops to 57.5% (near 50% chance) on photorealistic moving-camera IntPhys 2, while Physics-IQ tops out at 24.1%."
+      },
+      critics: {
+        labels: [
+          "PhyJudge-9B Aggregate Relative Bias",
+          "Gemini-3.1-Pro Aggregate Bias (PhyGround)",
+          "VIOLATE Violations Missed by Proposal VLMs",
+          "3DSPA IntPhys 2 Violation Detection (Min)",
+          "3DSPA IntPhys 2 Violation Detection (Max)",
+          "RoboProbe Avg Violation AUROC (×100)"
+        ],
+        values: [3.3, 16.6, 51.7, 64.5, 76.9, 89.4],
+        colors: ["#0F5C6E", "#B85D3B", "#B85D3B", "#2C7D8F", "#0F5C6E", "#2B6443"],
+        takeaway: "<strong>Critic Calibration &amp; 3D Grounding (P3):</strong> Per-law fine-tuning cuts relative judge bias from 16.6% (Gemini-3.1-Pro) to 3.3% (PhyJudge-9B), while 3D trajectory encoders (3DSPA, RoboProbe) reach 76.9%–89.4% violation detection."
+      }
+    };
+
+    function renderEmpiricalGapChart() {
+      const ctx = document.getElementById("empiricalGapChart").getContext("2d");
+      const ds = GAP_DATASETS[state.gapGroup];
+      document.getElementById("gap-chart-takeaway").innerHTML = ds.takeaway;
+
+      if (empiricalGapChart) empiricalGapChart.destroy();
+      empiricalGapChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ds.labels.map(l => wrapChartLabel(l, 24)),
+          datasets: [{
+            label: "Reported Score / Rate (%)",
+            data: ds.values,
+            backgroundColor: ds.colors,
+            borderRadius: 6,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => items[0].label.replace(/,/g, " "),
+                label: (ctx) => ` ${ctx.parsed.x.toFixed(1)}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 105,
+              grid: { color: "#ECE8DF" },
+              ticks: {
+                font: { family: "'JetBrains Mono', monospace", size: 11 },
+                callback: (val) => val + "%"
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                font: { family: "'Inter', sans-serif", size: 11 },
+                color: "#1E242B"
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTimelineChart() {
+      const ctx = document.getElementById("timelineChart").getContext("2d");
+      const buckets = [
+        { id: "BASE", label: "2013–2023 Base" },
+        { id: "2024", label: "2024 Surge" },
+        { id: "2025", label: "2025 Wave" },
+        { id: "2026-H1", label: "H1 2026" },
+        { id: "2026-H2", label: "H2 2026" }
+      ];
+
+      let datasets = [];
+      if (state.timelineMode === "paradigm") {
+        const pColors = {
+          P1: "#0F5C6E",
+          P2: "#B85D3B",
+          P3: "#6B5694",
+          P4: "#2B6443",
+          P5: "#C68B2C",
+          P6: "#3A649C",
+          P7: "#9E4361"
+        };
+        datasets = PARADIGMS.map(p => ({
+          label: p.id,
+          data: buckets.map(b => PAPERS.filter(item => item.era === b.id && item.paradigms[0] === p.id).length),
+          backgroundColor: pColors[p.id],
+          borderRadius: 3
+        }));
+        document.getElementById("timeline-takeaway").innerHTML = "<strong>Historical Shift:</strong> While 2024–2025 centered on perceptual video benchmarks (P1/P3), 2026 saw explosive growth in counterfactual interventions (P2), neuro-symbolic repair loops (P5), closed-loop policy suites (P6), and conformal/Lean safety verification (P7).";
+      } else {
+        const dColors = {
+          D1: "#0F5C6E",
+          D2: "#2B6443",
+          D3: "#3A649C",
+          D4: "#B85D3B",
+          D5: "#6B5694",
+          D6: "#9E4361",
+          D7: "#C68B2C",
+          SURVEY: "#6B7685"
+        };
+        datasets = DOMAINS.map(d => ({
+          label: d.id,
+          data: buckets.map(b => PAPERS.filter(item => item.era === b.id && item.domain === d.id).length),
+          backgroundColor: dColors[d.id],
+          borderRadius: 3
+        }));
+        document.getElementById("timeline-takeaway").innerHTML = "<strong>Domain Expansion:</strong> Foundational cognitive &amp; formal control works (D6/D7) dominated 2013–2023, before generative video (D1) surged in 2024–2025 and specialized embodied (D3), driving (D4), and 4D Gaussian (D5) benchmarks matured in 2026.";
+      }
+
+      if (timelineChart) timelineChart.destroy();
+      timelineChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: buckets.map(b => b.label),
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                boxWidth: 11,
+                font: { family: "'JetBrains Mono', monospace", size: 10 }
+              }
+            },
+            tooltip: {
+              mode: "index",
+              intersect: false
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: "'Inter', sans-serif", size: 11 } }
+            },
+            y: {
+              stacked: true,
+              grid: { color: "#ECE8DF" },
+              ticks: {
+                stepSize: 10,
+                font: { family: "'JetBrains Mono', monospace", size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDiagnosticLabChart() {
+      const ctx = document.getElementById("diagnosticLabChart").getContext("2d");
+      const detailBox = document.getElementById("diag-detail-box");
+
+      let config;
+      if (state.diagMode === "identifiability") {
+        detailBox.innerHTML = "<strong>Lazy Equilibrium Exposed:</strong> Single-step visual JEPA discards visible position (R² = 0.04) and tactile stiffness as input-only (R² = −0.02). Adding cross-modal targets and multi-horizon heads lifts position recoverability to R² = 0.98 and stiffness to R² = 0.57, though slow drag remains bottlenecked (R² = 0.13 vs. 0.89 certificate).";
+        config = {
+          type: "bar",
+          data: {
+            labels: [
+              wrapChartLabel("Visible Object Position (R²)", 20),
+              wrapChartLabel("Tactile Stiffness k (R²)", 20),
+              wrapChartLabel("Slow Drag Parameter γ (R²)", 20)
+            ],
+            datasets: [
+              {
+                label: "Single-Step Visual JEPA",
+                data: [0.04, -0.02, 0.05],
+                backgroundColor: "#B85D3B",
+                borderRadius: 4
+              },
+              {
+                label: "Cross-Modal Multi-Horizon JEPA",
+                data: [0.98, 0.57, 0.13],
+                backgroundColor: "#0F5C6E",
+                borderRadius: 4
+              },
+              {
+                label: "Raw Observation Certificate Gate",
+                data: [1.0, 0.85, 0.89],
+                backgroundColor: "#8FB8C2",
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { font: { family: "'Inter', sans-serif", size: 11 } }
+              }
+            },
+            scales: {
+              y: {
+                min: -0.1,
+                max: 1.05,
+                grid: { color: "#ECE8DF" },
+                ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 } }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: "'Inter', sans-serif", size: 11 } }
+              }
+            }
+          }
+        };
+      } else {
+        detailBox.innerHTML = "<strong>State-Aliasing Lower Bounds Refusals:</strong> When planner latents (z_l) alias safe and hazardous states (overlap D0 = 0.96–0.97), a conformal safety filter (δ = 0.02) refuses 30.2% of safe actions yet still accepts 15.3% of obstacle hazards. Separating a dedicated safety encoder (z_s, D0 = 0.44) halves refusals to 16.1% and cuts accepted hazards to 2.9%.";
+        config = {
+          type: "bar",
+          data: {
+            labels: [
+              wrapChartLabel("Latent State Overlap D0 (%)", 22),
+              wrapChartLabel("Safe Actions Refused (%)", 22),
+              wrapChartLabel("Obstacle Hazards Accepted (%)", 22)
+            ],
+            datasets: [
+              {
+                label: "Planner Latent (z_l)",
+                data: [96.5, 30.2, 15.3],
+                backgroundColor: "#B85D3B",
+                borderRadius: 4
+              },
+              {
+                label: "Jointly Trained Latent",
+                data: [95.0, 31.8, 11.6],
+                backgroundColor: "#D4886A",
+                borderRadius: 4
+              },
+              {
+                label: "Separate Safety Encoder (z_s)",
+                data: [45.0, 16.1, 2.9],
+                backgroundColor: "#0F5C6E",
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { font: { family: "'Inter', sans-serif", size: 11 } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` ${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 0,
+                max: 105,
+                grid: { color: "#ECE8DF" },
+                ticks: {
+                  font: { family: "'JetBrains Mono', monospace", size: 11 },
+                  callback: (v) => v + "%"
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: "'Inter', sans-serif", size: 11 } }
+              }
+            }
+          }
+        };
+      }
+
+      if (diagnosticLabChart) diagnosticLabChart.destroy();
+      diagnosticLabChart = new Chart(ctx, config);
+    }
+
+    function getFilteredPapers() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = PAPERS.filter(p => {
+        if (state.selectedDomain !== "ALL" && p.domain !== state.selectedDomain) return false;
+        if (state.selectedParadigm !== "ALL" && !p.paradigms.includes(state.selectedParadigm)) return false;
+        if (state.selectedEra !== "ALL" && p.era !== state.selectedEra) return false;
+        if (state.selectedVenue === "PEER" && !p.peer) return false;
+        if (state.selectedVenue === "PREPRINT" && p.peer) return false;
+        if (q) {
+          const hay = `${p.title} ${p.desc} ${p.venue} ${p.date} ${p.domain} ${p.paradigms.join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sortOrder === "DESC") {
+        list.sort((a, b) => b.sortKey - a.sortKey);
+      } else if (state.sortOrder === "ASC") {
+        list.sort((a, b) => a.sortKey - b.sortKey);
+      } else if (state.sortOrder === "DOMAIN") {
+        const order = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "SURVEY"];
+        list.sort((a, b) => {
+          const dDiff = order.indexOf(a.domain) - order.indexOf(b.domain);
+          return dDiff !== 0 ? dDiff : b.sortKey - a.sortKey;
+        });
+      }
+      return list;
+    }
+
+    function renderCatalog() {
+      const filtered = getFilteredPapers();
+      const visible = filtered.slice(0, state.visibleLimit);
+      const container = document.getElementById("catalog-container");
+      const counter = document.getElementById("results-counter");
+      const activeTags = document.getElementById("active-filter-tags");
+      const pagControls = document.getElementById("pagination-controls");
+
+      counter.textContent = `Showing ${visible.length} of ${filtered.length} matching works (${PAPERS.length} total)`;
+
+      const tags = [];
+      if (state.selectedDomain !== "ALL") tags.push(state.selectedDomain);
+      if (state.selectedParadigm !== "ALL") tags.push(state.selectedParadigm);
+      if (state.selectedEra !== "ALL") tags.push(state.selectedEra);
+      if (state.selectedVenue !== "ALL") tags.push(state.selectedVenue);
+      if (state.searchQuery.trim()) tags.push(`"${state.searchQuery.trim()}"`);
+      activeTags.textContent = tags.length ? `[${tags.join(" • ")}]` : "";
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-[#E6E2D8] rounded-2xl p-10 text-center space-y-2">
+          <div class="text-2xl">⌕</div>
+          <div class="font-serif-display text-lg font-bold text-[#1E242B]">No research works match the current filters</div>
+          <p class="text-xs text-[#525D6B]">Try clearing your search query or resetting the Domain / Paradigm filters.</p>
+        </div>`;
+        pagControls.classList.add("hidden");
+        return;
+      }
+
+      if (visible.length < filtered.length) {
+        pagControls.classList.remove("hidden");
+        document.getElementById("load-more-btn").textContent = `Load Next 24 (${filtered.length - visible.length} remaining)`;
+      } else {
+        pagControls.classList.add("hidden");
+      }
+
+      if (state.viewMode === "CARDS") {
+        container.innerHTML = visible.map(item => {
+          const dInfo = DOMAIN_MAP[item.domain];
+          const pBadges = item.paradigms.map(pid => {
+            const pInfo = PARADIGM_MAP[pid];
+            return `<span class="text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded ${pInfo.badgeClass}">${pid}</span>`;
+          }).join("");
+
+          return `<article class="bg-white border border-[#E6E2D8] hover:border-[#0F5C6E]/60 rounded-xl p-4 sm:p-5 shadow-2xs transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded bg-[#1E242B] text-white">${item.date}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-[#FAF8F5] border border-[#E6E2D8] text-[#3B4450]">${dInfo.icon} ${dInfo.short}</span>
+                  ${pBadges}
+                  <span class="text-[11px] font-mono-code px-2 py-0.5 rounded ${item.peer ? "bg-[#EEF5F0] text-[#2B6443]" : "bg-[#F4F2EC] text-[#525D6B]"}">${item.venue}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-semibold text-[#1E242B] leading-snug">
+                  <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="hover:text-[#0F5C6E] underline decoration-[#0F5C6E]/30 hover:decoration-[#0F5C6E] underline-offset-4">
+                    ${item.title} <span class="text-xs font-mono-code text-[#0F5C6E]">↗</span>
+                  </a>
+                </h3>
+              </div>
+            </div>
+            <p class="mt-2 text-xs sm:text-sm text-[#454F5B] leading-relaxed">
+              ${item.desc}
+            </p>
+          </article>`;
+        }).join("");
+      } else {
+        const rows = visible.map(item => {
+          const dInfo = DOMAIN_MAP[item.domain];
+          const pBadges = item.paradigms.map(pid => `<span class="text-[10px] font-mono-code font-semibold px-1.5 py-0.5 rounded ${PARADIGM_MAP[pid].badgeClass}">${pid}</span>`).join(" ");
+          return `<tr class="border-b border-[#ECE8DF] hover:bg-[#FAF8F5]">
+            <td class="py-3 px-3 font-mono-code text-xs whitespace-nowrap text-[#1E242B]">${item.date}</td>
+            <td class="py-3 px-3 text-xs font-medium whitespace-nowrap text-[#3B4450]">${dInfo.short}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${pBadges}</td>
+            <td class="py-3 px-3 text-xs">
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#0F5C6E] hover:underline">${item.title} ↗</a>
+              <div class="text-[11px] text-[#525D6B] mt-0.5 line-clamp-2">${item.desc}</div>
+            </td>
+            <td class="py-3 px-3 font-mono-code text-[11px] text-[#525D6B] whitespace-nowrap">${item.venue}</td>
+          </tr>`;
+        }).join("");
+
+        container.innerHTML = `<div class="bg-white border border-[#E6E2D8] rounded-xl overflow-x-auto custom-scrollbar shadow-2xs">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-[#FAF8F5] border-b border-[#E6E2D8] text-[11px] font-mono-code uppercase text-[#525D6B]">
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Domain</th>
+                <th class="py-2.5 px-3">Paradigm</th>
+                <th class="py-2.5 px-3">Research Work &amp; Findings</th>
+                <th class="py-2.5 px-3">Venue / Status</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      }
+    }
+
+    function syncControlUI() {
+      document.getElementById("domain-select").value = state.selectedDomain;
+      document.getElementById("era-select").value = state.selectedEra;
+      document.getElementById("sort-select").value = state.sortOrder;
+      document.getElementById("venue-select").value = state.selectedVenue;
+      document.getElementById("search-input").value = state.searchQuery;
+
+      const clearBtn = document.getElementById("clear-search-btn");
+      if (state.searchQuery.trim()) clearBtn.classList.remove("hidden");
+      else clearBtn.classList.add("hidden");
+
+      document.querySelectorAll(".p-pill").forEach(btn => {
+        if (btn.dataset.paradigm === state.selectedParadigm) {
+          btn.className = "p-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0F5C6E] text-white cursor-pointer";
+        } else {
+          btn.className = "p-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer";
+        }
+      });
+
+      const cardsBtn = document.getElementById("view-cards-btn");
+      const tableBtn = document.getElementById("view-table-btn");
+      if (state.viewMode === "CARDS") {
+        cardsBtn.className = "px-2.5 py-1 rounded-md font-semibold bg-white text-[#0F5C6E] shadow-xs cursor-pointer";
+        tableBtn.className = "px-2.5 py-1 rounded-md font-medium text-[#525D6B] hover:text-[#1E242B] cursor-pointer";
+      } else {
+        tableBtn.className = "px-2.5 py-1 rounded-md font-semibold bg-white text-[#0F5C6E] shadow-xs cursor-pointer";
+        cardsBtn.className = "px-2.5 py-1 rounded-md font-medium text-[#525D6B] hover:text-[#1E242B] cursor-pointer";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateCatalogCounts();
+      renderTaxonomyMatrix();
+      updateInspector();
+      renderEmpiricalGapChart();
+      renderTimelineChart();
+      renderDiagnosticLabChart();
+      syncControlUI();
+      renderCatalog();
+
+      document.getElementById("jump-to-explorer-btn").addEventListener("click", () => {
+        document.getElementById("literature-explorer").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("inspector-apply-filter").addEventListener("click", () => {
+        state.selectedDomain = state.inspectorDomain;
+        state.selectedParadigm = state.inspectorParadigm;
+        state.visibleLimit = 48;
+        syncControlUI();
+        renderCatalog();
+        document.getElementById("literature-explorer").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.querySelectorAll(".gap-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.gapGroup = btn.dataset.group;
+          document.querySelectorAll(".gap-tab").forEach(b => {
+            b.className = b.dataset.group === state.gapGroup
+              ? "gap-tab px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F5C6E] text-white cursor-pointer"
+              : "gap-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer";
+          });
+          renderEmpiricalGapChart();
+        });
+      });
+
+      document.getElementById("timeline-by-paradigm").addEventListener("click", (e) => {
+        state.timelineMode = "paradigm";
+        e.target.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F5C6E] text-white cursor-pointer";
+        document.getElementById("timeline-by-domain").className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer";
+        renderTimelineChart();
+      });
+
+      document.getElementById("timeline-by-domain").addEventListener("click", (e) => {
+        state.timelineMode = "domain";
+        e.target.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F5C6E] text-white cursor-pointer";
+        document.getElementById("timeline-by-paradigm").className = "px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFECE4] text-[#3B4450] hover:bg-[#E2DDD1] cursor-pointer";
+        renderTimelineChart();
+      });
+
+      document.getElementById("diag-mode-identifiability").addEventListener("click", () => {
+        state.diagMode = "identifiability";
+        document.getElementById("diag-mode-identifiability").className = "w-full text-left p-3 rounded-xl border-2 border-[#0F5C6E] bg-[#EBF4F6]/60 transition-all cursor-pointer";
+        document.getElementById("diag-mode-safety").className = "w-full text-left p-3 rounded-xl border border-[#E6E2D8] bg-[#FAF8F5] hover:border-[#C8C1B4] transition-all cursor-pointer";
+        renderDiagnosticLabChart();
+      });
+
+      document.getElementById("diag-mode-safety").addEventListener("click", () => {
+        state.diagMode = "safety";
+        document.getElementById("diag-mode-safety").className = "w-full text-left p-3 rounded-xl border-2 border-[#0F5C6E] bg-[#EBF4F6]/60 transition-all cursor-pointer";
+        document.getElementById("diag-mode-identifiability").className = "w-full text-left p-3 rounded-xl border border-[#E6E2D8] bg-[#FAF8F5] hover:border-[#C8C1B4] transition-all cursor-pointer";
+        renderDiagnosticLabChart();
+      });
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        state.visibleLimit = 24;
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("clear-search-btn").addEventListener("click", () => {
+        state.searchQuery = "";
+        state.visibleLimit = 24;
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("domain-select").addEventListener("change", (e) => {
+        state.selectedDomain = e.target.value;
+        state.visibleLimit = 24;
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("era-select").addEventListener("change", (e) => {
+        state.selectedEra = e.target.value;
+        state.visibleLimit = 24;
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("sort-select").addEventListener("change", (e) => {
+        state.sortOrder = e.target.value;
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("venue-select").addEventListener("change", (e) => {
+        state.selectedVenue = e.target.value;
+        state.visibleLimit = 24;
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.querySelectorAll(".p-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedParadigm = btn.dataset.paradigm;
+          state.visibleLimit = 24;
+          syncControlUI();
+          renderCatalog();
+        });
+      });
+
+      document.getElementById("view-cards-btn").addEventListener("click", () => {
+        state.viewMode = "CARDS";
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("view-table-btn").addEventListener("click", () => {
+        state.viewMode = "TABLE";
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("reset-all-filters").addEventListener("click", () => {
+        state.selectedDomain = "ALL";
+        state.selectedParadigm = "ALL";
+        state.selectedEra = "ALL";
+        state.selectedVenue = "ALL";
+        state.searchQuery = "";
+        state.sortOrder = "DESC";
+        state.visibleLimit = 24;
+        syncControlUI();
+        renderCatalog();
+      });
+
+      document.getElementById("load-more-btn").addEventListener("click", () => {
+        state.visibleLimit += 24;
+        renderCatalog();
+      });
+
+      document.getElementById("show-all-btn").addEventListener("click", () => {
+        state.visibleLimit = PAPERS.length;
+        renderCatalog();
+      });
+    });
+  </script>
+</body>
+</html>
