@@ -1,314 +1,403 @@
-<!-- HELLO
--
-DevFolio is a minimal, clean, lightweight and fully responsive template for Devlopers!
-Created by Anil Seervi.
--
-GitHub repo: https://github.com/AnilSeervi/DevFolio
-README: https://github.com/AnilSeervi/DevFolio/blob/master/README.md
--
-Have fun creating your portfolio on this template!!! -->
-
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arnab · World models · Under construction</title>
+<meta name="description" content="Portfolio of Arnab, AI/ML research scientist working on world models. Under construction.">
+<script>
+  // Apply saved / system theme before paint to avoid a flash
+  (function(){
+    var t = null;
+    try { t = localStorage.getItem('arnab-theme'); } catch(e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+  /* ---------- Themes ---------- */
+  [data-theme="light"]{--bg:#F1ECE2;--card:#FFFDF8;--text:#1F2328;--muted:#5B616B;--line:#E7E0D2;--sky:#DCEBF7;--grid:rgba(31,35,40,.07);--ground:#C9A27E;--ground-top:#A47A52;--accent:#E8590C;--accent2:#2F6FEB;--crane:#F2B705;--cable:#555;--metal:#6B7280;--metal2:#D1D5DB;--sun:#FFC94D;--v1:#74C0FC;--v2:#8CE99A;--v3:#FFE066;--sl:#B08968;--sr:#8C6440;--edge:rgba(0,0,0,.15);--tape1:#F5C518;--tape2:#222;--chip-bg:#F3EEE4;--chip-text:#4A4F57;--frame-bg:#F8F4EC}
+  [data-theme="dark"]{--bg:#0B0D11;--card:#14171D;--text:#E6E8EB;--muted:#9AA3AE;--line:#262B33;--sky:#0E1219;--grid:rgba(255,255,255,.05);--ground:#1A1D23;--ground-top:#2A2F38;--accent:#FF8A3D;--accent2:#6EA8FE;--crane:#E0A800;--cable:#8A93A0;--metal:#2A2F38;--metal2:#9AA3AE;--sun:#CBD3DC;--v1:#1971C2;--v2:#2B8A3E;--v3:#E8A400;--sl:#5C4634;--sr:#463427;--edge:rgba(255,255,255,.08);--tape1:#E0A800;--tape2:#111;--chip-bg:#1C2027;--chip-text:#C3CAD3;--frame-bg:#101318}
+  [data-theme="neon"]{--bg:#05020C;--card:#0B0618;--text:#F5EBFF;--muted:#B9A7DD;--line:#2B1A52;--sky:#07031A;--grid:rgba(0,240,255,.12);--ground:#0B0618;--ground-top:#FF2BD6;--accent:#FF2BD6;--accent2:#00F0FF;--crane:#00F0FF;--cable:#7A5CFF;--metal:#1A0F3A;--metal2:#00F0FF;--sun:#FF2BD6;--v1:#08213A;--v2:#1C0B3A;--v3:#3A0B35;--sl:#0B0618;--sr:#12082A;--edge:#00F0FF;--tape1:#FF2BD6;--tape2:#0B0618;--chip-bg:#140B2E;--chip-text:#E6D6FF;--frame-bg:#08041A}
 
-    <!-- Title: add your Portfolio websites's title here -->
-    <title>Arnab Hazra</title>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .4s}
 
-    <!-- Add some coding keywords below, Ex: (javascript, yourusername, etc) -->
-    <meta name="keywords" content="[username], [name], skill" />
+  .uc{width:100%;max-width:760px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:background .4s,color .4s,box-shadow .4s}
 
-    <!-- Improve your SEO by adding a small descrption of you -->
-    <meta name="description" content="Arnab Hazra | SDET" />
+  /* ---------- Header + theme toggle ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .mono{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:600}
+  .who b{display:block;font-size:15px;font-weight:500}
+  .who span{font-size:12px;color:var(--muted)}
+  .seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--chip-bg);border:1px solid var(--line)}
+  .seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 12px;border-radius:999px;color:var(--muted)}
+  .seg button:focus-visible{outline:2px solid var(--accent2)}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+  .sw{width:8px;height:8px;border-radius:50%}
 
-    <!-- Add a your png Logo to the assets folder and change the href attr accordingly  -->
-    <link rel="icon" type="image/png" href="./assets/devfolio-logo.png" />
+  /* ---------- Caution tape (seamless tile) ---------- */
+  .tape{
+    height:18px;
+    background-color:var(--tape2);
+    background-image:linear-gradient(-45deg,var(--tape1) 25%,transparent 25% 50%,var(--tape1) 50% 75%,transparent 75%);
+    background-size:36px 36px;
+    animation:tape 1.2s linear infinite;
+  }
+  @keyframes tape{to{background-position:36px 0}}
 
-    <!-- Add your primary-theme color for the value of content -->
-    <meta name="theme-color" content="#36d1dc" />
+  /* ---------- Scene ---------- */
+  .scene{display:block;width:100%;height:auto}
+  .sky{fill:var(--sky)} .gl{fill:none;stroke:var(--grid)} .gnd{fill:var(--ground)} .gtop{fill:var(--ground-top)}
+  .sun{fill:var(--sun)}
+  .rays{stroke:var(--sun);stroke-width:3;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
+  .pts circle{fill:var(--accent2);opacity:.5;animation:float 4s ease-in-out infinite alternate}
+  .pts circle:nth-child(2n){animation-delay:-2s}
+  .pts circle:nth-child(3n){animation-duration:5.5s}
+  @keyframes float{to{transform:translateY(-10px);opacity:.12}}
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <!-- Fill content with the URL of this portfolio you'll host -->
-    <meta property="og:url" content="https://devfolio.js.org/" />
-    <!-- Fill content with the title of your portfolio(Recommended to use what you put in <title> tag) -->
-    <meta property="og:title" content="Arnab Hazra | SDET" />
-    <!-- Give a short description that'll show up when you/someone shares your portfolio on different platform -->
-    <meta property="og:description" content="QuantumOps || Machine Leanrning" />
-    <!-- Add a thumbnail image in assets folder and fill the content attr with URL to that thumbnail 
-      so that a thumbnail image of your portfolio is shown while shared on other platform -->
-    <meta
-      property="og:image"
-      content="https://devfolio.js.org/assets/devfolio.png"
-    />
+  .crane{stroke:var(--crane);stroke-width:3;fill:none}
+  .cable{stroke:var(--cable);stroke-width:1.5;fill:none}
+  .metal{fill:var(--metal)} .m2{fill:var(--metal2)} .acc{fill:var(--accent)} .acc2{fill:var(--accent2)} .cab{fill:var(--crane)}
+  .beam{fill:var(--card);stroke:var(--accent2);stroke-width:1.5}
+  .cell{fill:var(--accent2);animation:cellp 1.6s ease-in-out infinite}
+  .cell:nth-of-type(2){animation-delay:.4s} .cell:nth-of-type(3){animation-delay:.8s} .cell:nth-of-type(4){animation-delay:1.2s}
+  @keyframes cellp{50%{opacity:.2}}
+  .svgt{fill:var(--metal2);font-size:11px;font-family:ui-monospace,Menlo,monospace}
+  .tag{fill:var(--muted);font-size:11px;font-family:ui-monospace,Menlo,monospace}
+  .fan{fill:none;stroke:var(--metal2);stroke-width:5;stroke-dasharray:4 3.07}
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <!-- Again fill content attr with the URL of this portfolio you'll host -->
-    <meta property="twitter:url" content="https://devfolio.js.org" />
-    <!-- Recommended to use the same text used within <title> element -->
-    <meta property="twitter:title" content="Arnab Hazra | SDET" />
-    <!-- short description that shows up while your portfolio is shared -->
-    <meta
-      property="twitter:description"
-      content="Made using DevFolio Template"
-    />
-    <!-- Fill content with the URL to the thumbnail image that you'll put in the assets folder -->
-    <meta
-      property="twitter:image"
-      content="https://anilseervi.vercel.app/assets/devfolio.png"
-    />
+  .spin,.load{transform-box:fill-box}
+  .spin{transform-origin:center;animation:spin 1.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .trolley{animation:trolley 7s ease-in-out infinite alternate}
+  @keyframes trolley{to{transform:translateX(150px)}}
+  .load{transform-origin:50% 0;animation:swing 2.4s ease-in-out infinite alternate}
+  @keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+  .beacon,.dot{animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:.15}}
 
-    <!-- link tags -->
-    <link rel="preload" as="style" href="./css/main.css" />
-    <link rel="stylesheet" href="./css/main.css" />
+  /* Robot arm */
+  .link{stroke:var(--accent);stroke-width:6;stroke-linecap:round}
+  .link2{stroke-width:5}
+  .grip{stroke:var(--metal2);stroke-width:2.5;fill:none;stroke-linecap:round}
+  .joint{fill:var(--metal2)}
+  .held{fill:var(--v3);stroke:var(--edge)}
 
-    <!-- FontAwesome Icons link -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css"
-      integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script defer src="./javascript/scrollreveal.min.js"></script>
-    <script
-      defer
-      type="text/javascript"
-      src="./javascript/scrollveal.js"
-    ></script>
+  /* Voxel world */
+  .f{stroke:var(--edge);stroke-width:.6;stroke-linejoin:round}
+  .v1{fill:var(--v1)} .v2{fill:var(--v2)} .v3{fill:var(--v3)} .sl{fill:var(--sl)} .sr{fill:var(--sr)}
+  .cube{opacity:0;transform:translateY(-18px);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.6,1)}
+  .cube.on{opacity:1;transform:none}
 
-    <!-- Remove Google Analytics once you have your portfolio website set-up -->
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=UA-122228201-4"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || []
-      function gtag() {
-        dataLayer.push(arguments)
-      }
-      gtag("js", new Date())
+  .cone{fill:var(--accent)} .stripe{fill:var(--card)}
 
-      gtag("config", "UA-122228201-4")
-    </script>
-    <!-- End of Google Analytics -->
-  </head>
-  <body>
-    <!-- Hero Section -->
-    <div id="hero">
-      <section class="container">
-        <h1 class="hero-title">
-          Hi, my name is <span class="text-color-main name">Arnab Hazra</span>
-          <br />
-          I'm a Quantum Machine Learning Enthusiast.
-        </h1>
-        <p class="hero-cta">
-          <a class="cta-btn cta-btn--hero" href="https://www.linkedin.com/in/hazra-arnab/">Get in touch</a>
-        </p>
-      </section>
-      <a href="#about" class="scroll-down-link" aria-label="scroll-down">
-        <div class="scroll-down"></div
-      ></a>
+  /* ---------- Content ---------- */
+  .content{padding:24px 28px 26px}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--chip-bg);color:var(--chip-text);border:1px solid var(--line)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  h1{font-size:27px;font-weight:600;line-height:1.2;margin:14px 0 8px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{color:var(--muted);font-size:15.5px;line-height:1.65;max-width:600px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--chip-bg);color:var(--chip-text);border:1px solid var(--line)}
+
+  .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+  .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--frame-bg)}
+  .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:12px}
+  .mono-t{font-family:ui-monospace,Menlo,monospace}
+
+  /* Imagined rollout frames */
+  .frames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .fw{text-align:center}
+  .fw span{display:block;margin-top:4px;font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .fr{position:relative;aspect-ratio:1/1;border:1px dashed var(--muted);border-radius:6px;opacity:.25;animation:roll 4s infinite}
+  .fr.obs{border-style:solid;opacity:1;animation:none}
+  .fr::after{content:"";position:absolute;left:10%;right:10%;bottom:10%;height:1px;background:var(--muted);opacity:.5}
+  .fr i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
+  .fr i.g{opacity:.25;width:5px;height:5px}
+  @keyframes roll{0%{opacity:.25}8%,70%{opacity:1}100%{opacity:.25}}
+
+  /* Training progress (seamless tile) */
+  .track{height:12px;border-radius:8px;background:var(--line);overflow:hidden}
+  .fill{
+    height:100%;width:0;border-radius:8px;
+    background-color:var(--tape1);
+    background-image:linear-gradient(-45deg,var(--accent) 25%,transparent 25% 50%,var(--accent) 50% 75%,transparent 75%);
+    background-size:20px 20px;
+    animation:slide .8s linear infinite;
+  }
+  @keyframes slide{to{background-position:20px 0}}
+  .stat{margin-top:12px;font-size:13px}
+  .stat b{font-weight:500;animation:blink 1.2s steps(1) infinite}
+  .stat b:nth-of-type(2){animation-delay:.4s}
+  .stat b:nth-of-type(3){animation-delay:.8s}
+
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .foot a{color:var(--accent2);text-decoration:none;margin-left:14px}
+  .foot a:hover{text-decoration:underline}
+
+  /* ---------- Neon glow extras ---------- */
+  [data-theme="neon"] .glow{filter:drop-shadow(0 0 3px var(--accent2))}
+  [data-theme="neon"] .glow2{filter:drop-shadow(0 0 4px var(--accent))}
+  [data-theme="neon"] .f{stroke-width:1}
+  [data-theme="neon"] h1{text-shadow:0 0 18px rgba(255,43,214,.55)}
+  [data-theme="neon"] .uc{box-shadow:0 0 0 1px #FF2BD6,0 0 32px rgba(255,43,214,.25)}
+  [data-theme="neon"] .mono{background:transparent;color:var(--accent);box-shadow:0 0 0 1.5px var(--accent),0 0 12px var(--accent)}
+  [data-theme="neon"] .fill{box-shadow:0 0 12px var(--accent)}
+  [data-theme="neon"] .fr i{box-shadow:0 0 8px var(--accent)}
+  [data-theme="neon"] .seg button[aria-pressed="true"]{color:var(--accent2);box-shadow:0 0 0 1px var(--accent2),0 0 10px rgba(0,240,255,.4)}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="uc">
+  <!-- Header -->
+  <header class="top">
+    <div class="brand">
+      <div class="mono">A</div>
+      <div class="who"><b>Arnab</b><span>AI/ML research scientist · World models</span></div>
     </div>
-    <!-- /END Hero Section -->
+    <div class="seg" role="group" aria-label="Theme">
+      <button data-t="light" aria-pressed="false"><span class="sw" style="background:#F5C518"></span>Light</button>
+      <button data-t="dark"  aria-pressed="false"><span class="sw" style="background:#3A404A"></span>Dark</button>
+      <button data-t="neon"  aria-pressed="false"><span class="sw" style="background:#FF2BD6"></span>Neon</button>
+    </div>
+  </header>
 
-    <!-- About Section -->
-    <section id="about">
-      <div class="container">
-        <h2 class="section-title">About Me</h2>
-        <div class="row about-wrapper">
-          <div class="about-wrapper__image">
-            <img
-              class="img-fluid"
-              src=".\assets\profile.jpg""
-              alt="Profile Image"
-              width="450"
-              height="350"
-            />
-          </div>
-          <div class="about-wrapper__info">
-            <p class="about-wrapper__info-text">
-              I am an SDET with over 3 years of experience in both manual and automation testing, with a strong interest in Cloud Computing and Quantum ML. I have executed comprehensive integration, regression, and end-to-end testing for over 3 projects, achieving a 95% reduction in post-release defects by identifying critical issues early. By implementing agile and waterfall testing methodologies, I improved project delivery times by 30% and enhanced cross-functional team collaboration. My extensive mobile testing on Android and iOS platforms increased application stability by 40%. Additionally, I utilized Postman for API testing, resolving 85% of critical issues before production, and led test automation initiatives, reducing manual testing efforts by 60% and accelerating release cycles by 25%.
-            </p>
-            <span class="about-wrapper__cta">
-              <a href="https://www.linkedin.com/in/hazra-arnab/" class="cta-btn cta-btn--resume">View Resume</a>
-            </span>
-          </div>
-        </div>
+  <div class="tape"></div>
+
+  <!-- Animated scene -->
+  <svg class="scene" viewBox="0 0 680 320" role="img" aria-label="A crane lifts a latent vector while a robot arm assembles a voxel world">
+    <defs><pattern id="wm-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" class="gl"/></pattern></defs>
+    <rect width="680" height="320" class="sky"/>
+    <rect width="680" height="282" fill="url(#wm-grid)"/>
+
+    <!-- Sun / moon -->
+    <circle cx="610" cy="58" r="22" class="sun"/>
+    <g class="rays">
+      <line x1="610" y1="20" x2="610" y2="28"/><line x1="610" y1="88" x2="610" y2="96"/>
+      <line x1="572" y1="58" x2="580" y2="58"/><line x1="640" y1="58" x2="648" y2="58"/>
+      <line x1="631.2" y1="36.8" x2="636.9" y2="31.1"/><line x1="588.8" y1="36.8" x2="583.1" y2="31.1"/>
+      <line x1="631.2" y1="79.2" x2="636.9" y2="84.9"/><line x1="588.8" y1="79.2" x2="583.1" y2="84.9"/>
+    </g>
+
+    <!-- Floating latent particles -->
+    <g class="pts">
+      <circle cx="60" cy="150" r="2.5"/><circle cx="250" cy="34" r="2"/><circle cx="320" cy="120" r="3"/>
+      <circle cx="520" cy="44" r="2"/><circle cx="650" cy="150" r="2.5"/><circle cx="430" cy="96" r="2"/><circle cx="90" cy="220" r="2"/>
+    </g>
+
+    <!-- Ground -->
+    <rect x="0" y="282" width="680" height="38" class="gnd"/>
+    <rect x="0" y="280" width="680" height="4" class="gtop"/>
+
+    <!-- Crane carrying a latent vector -->
+    <g class="glow">
+      <g class="crane">
+        <line x1="140" y1="282" x2="140" y2="70"/><line x1="160" y1="282" x2="160" y2="70"/>
+        <polyline points="140,282 160,262 140,242 160,222 140,202 160,182 140,162 160,142 140,122 160,102 140,82 160,70"/>
+        <line x1="60" y1="60" x2="470" y2="60"/><line x1="60" y1="72" x2="470" y2="72"/>
+        <polyline points="160,72 180,60 200,72 220,60 240,72 260,60 280,72 300,60 320,72 340,60 360,72 380,60 400,72 420,60 440,72 460,60"/>
+        <line x1="150" y1="60" x2="150" y2="30"/>
+      </g>
+      <g class="cable"><line x1="150" y1="30" x2="470" y2="60"/><line x1="150" y1="30" x2="62" y2="60"/></g>
+      <rect x="62" y="72" width="38" height="24" class="metal"/>
+      <rect x="160" y="72" width="26" height="20" class="cab"/>
+      <rect x="166" y="76" width="14" height="9" class="sky"/>
+      <rect x="126" y="274" width="48" height="8" class="metal"/>
+
+      <g class="trolley">
+        <rect x="210" y="72" width="20" height="6" class="metal"/>
+        <g class="load">
+          <line x1="220" y1="78" x2="220" y2="106" class="cable"/>
+          <path d="M220 106 v6 a4 4 0 1 1 -4 -4" class="cable"/>
+          <line x1="220" y1="112" x2="186" y2="122" class="cable"/>
+          <line x1="220" y1="112" x2="254" y2="122" class="cable"/>
+          <rect x="180" y="122" width="80" height="14" rx="2" class="beam"/>
+          <rect class="cell" x="183" y="125" width="16" height="8" opacity=".35"/>
+          <rect class="cell" x="202" y="125" width="16" height="8" opacity=".85"/>
+          <rect class="cell" x="221" y="125" width="16" height="8" opacity=".55"/>
+          <rect class="cell" x="240" y="125" width="16" height="8" opacity="1"/>
+        </g>
+      </g>
+    </g>
+    <circle class="beacon acc" cx="150" cy="26" r="4"/>
+
+    <!-- GPU generator -->
+    <rect x="180" y="248" width="62" height="34" rx="3" class="metal"/>
+    <text x="187" y="269" class="svgt">GPU</text>
+    <g class="spin">
+      <circle cx="224" cy="263" r="9" class="fan"/>
+      <circle cx="224" cy="263" r="6" class="m2"/>
+      <circle cx="224" cy="263" r="2" class="metal"/>
+    </g>
+    <circle class="beacon acc2" cx="188" cy="276" r="1.8"/>
+    <circle class="beacon acc2" cx="194" cy="276" r="1.8" style="animation-delay:.3s"/>
+    <circle class="beacon acc2" cx="200" cy="276" r="1.8" style="animation-delay:.6s"/>
+
+    <!-- Voxel world (built by JS) -->
+    <g id="vox" class="glow"></g>
+
+    <!-- Robot arm -->
+    <rect x="322" y="274" width="36" height="8" rx="2" class="metal"/>
+    <circle class="beacon acc2" cx="352" cy="278" r="1.8"/>
+    <g id="shoulder" class="glow2">
+      <line x1="340" y1="268" x2="340" y2="226" class="link"/>
+      <g id="elbow">
+        <line x1="340" y1="226" x2="374" y2="226" class="link link2"/>
+        <path d="M374 226 l8 -6 M374 226 l8 6" class="grip"/>
+        <rect x="380" y="222" width="8" height="8" class="held"/>
+      </g>
+      <circle cx="340" cy="226" r="5" class="joint"/>
+    </g>
+    <circle cx="340" cy="268" r="7" class="joint"/>
+
+    <!-- Traffic cone -->
+    <rect x="596" y="279" width="28" height="5" class="cone"/>
+    <polygon points="600,280 620,280 612,248 608,248" class="cone"/>
+    <polygon points="603,268 617,268 615,260 605,260" class="stripe"/>
+
+    <text id="wtag" x="404" y="306" class="tag">world sample #1</text>
+  </svg>
+
+  <!-- Text content -->
+  <div class="content">
+    <span class="badge"><span class="dot"></span>Portfolio under construction</span>
+    <h1>Teaching machines to <em>imagine</em> the world</h1>
+    <p class="lead">Hi, I'm Arnab. I research world models: learned simulators that let agents predict what happens next, then plan and act inside their own imagination. This portfolio is still training, so check back soon for papers, projects and demos.</p>
+
+    <div class="chips">
+      <span class="chip">World models</span><span class="chip">Model-based RL</span><span class="chip">Video prediction</span>
+      <span class="chip">Latent dynamics</span><span class="chip">Representation learning</span><span class="chip">Planning</span>
+    </div>
+
+    <div class="panels">
+      <div class="box">
+        <div class="lbl"><span>Imagined rollout</span><span class="mono-t">p(o<sub>t+k</sub> | o<sub>t</sub>)</span></div>
+        <div class="frames" id="frames"></div>
       </div>
-    </section>
-    <!-- /END About Section -->
-
-    <!--Projects Section-->
-    <section id="projects">
-      <div class="container">
-        <div class="project-wrapper">
-          <h2 class="section-title dark-blue-text">Projects</h2>
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Predictive Health Monitoring System</h3>
-              <p class="project-wrapper__text-info">
-                By leveraging machine learning algorithms and blockchain technology, this project not only demonstrates a 90% accuracy rate in predicting patient needs and health trends but also emphasizes the potential to safeguard patient information and improve doctor-patient communication. 
-                The recommendations for implementation and scalability highlight the transformative impact of embracing technological advancements in creating more efficient and patient-centric healthcare systems, particularly in anticipating and addressing heart ailments.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a href="https://github.com/hazra-arnab" target="_blank" class="cta-btn text-color-main"
-                  >GitHub</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="#" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/pred.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Data Lake Implementation</h3>
-              <p class="project-wrapper__text-info">
-                Led the implementation of a robust data lake solution, incorporating a data ingestion and service management layer to ensure secure and efficient data sharing and access. Leveraged AWS services such as RDS MySQL and Aurora Cluster DB for data storage, S3 for scalable storage, and Neo4j
-graph database for precise access control among users.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a href="https://github.com/hazra-arnab" target="_blank" class="cta-btn text-color-main"
-                  >GitHub</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="#" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/datalake.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Automatic Music Generation using Deep Learning</h3>
-              <p class="project-wrapper__text-info">
-                Pioneered an innovative project in automatic music generation by training a deep learning model. Employed Python, Keras, and MIT Music21 library to develop a sophisticated solution that transcends traditional boundaries of musical composition.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a href="https://github.com/hazra-arnab" target="_blank" class="cta-btn text-color-main"
-                  >GitHub</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="#" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/music.jpeg"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-
-        
-
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Machine Learning for Sustainable Development Goals - Wildfire Prediction</h3>
-              <p class="project-wrapper__text-info">
-                Implementation and comparison four ML Models to predict wildfires in the northeast region of Portugal. The algorithms chosen are k-NN, Naive Bayes, MLP and ExtraTrees Classifier
-                
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a href="https://github.com/hazra-arnab" target="_blank" class="cta-btn text-color-main"
-                  >GitHub</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="#" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/forest.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-        </div>
+      <div class="box">
+        <div class="lbl"><span>Training portfolio</span><span class="mono-t" id="ep">epoch 0/100</span></div>
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <div class="stat mono-t">loss <span id="loss">1.231</span> · <span id="status">Encoding observations</span><b>.</b><b>.</b><b>.</b></div>
       </div>
-    </section>
-    <!-- End Projects Section -->
-     
-    <!-- Footer Section -->
-    <footer class="footer">
-      <div class="container">
-        <a href="#hero" class="back-to-top" aria-label="go back to top">
-          <i class="fa fa-angle-up fa-2x" aria-hidden="true"></i>
-        </a>
-        <div class="social-links">
-          <a
-            href="https://www.linkedin.com/in/hazra-arnab/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="linkedin"
-          >
-            <i class="fa-brands fa-linkedin"></i>
-          </a>
-          <a
-            href="https://github.com/hazra-arnab"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="github"
-          >
-            <i class="fa-brands fa-github"></i>
-          </a>
-        </div>
-        <hr />
+    </div>
 
-    <script>
-      document.getElementById("year").textContent = new Date().getFullYear()
-    </script>
-    <script src="./javascript/vanilla-tilt.min.js"></script>
-    <script type="text/javascript" src="./javascript/valtilt.js"></script>
-  </body>
+    <div class="foot">
+      <span>Coming soon: publications · projects · talks · blog</span>
+      <span>
+        <a href="mailto:arnab@example.com">Email</a>
+        <a href="https://github.com/">GitHub</a>
+        <a href="https://scholar.google.com/">Scholar</a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---------- Theme toggle (remembers choice) ---------- */
+  const root = document.documentElement;
+  const btns = document.querySelectorAll('.seg button');
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+    try { localStorage.setItem('arnab-theme', t); } catch (e) {}
+  }
+  btns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+  setTheme(root.getAttribute('data-theme') || 'light');
+
+  /* ---------- Voxel world: built cube by cube, new random world each cycle ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const vox = document.getElementById('vox'), tag = document.getElementById('wtag');
+  const S = 14, OX = 470, OY = 184, N = 6;
+  let cubes = [], world = 0, idx = 0;
+
+  function poly(pts, cls) {
+    const p = document.createElementNS(NS, 'polygon');
+    p.setAttribute('points', pts.map(q => q.join(',')).join(' '));
+    p.setAttribute('class', cls);
+    return p;
+  }
+  function build() {
+    vox.replaceChildren(); cubes = [];
+    const a = Math.random() * 6, b = Math.random() * 6, list = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const h = Math.max(1, Math.min(3, Math.round(1.6 + Math.sin(i * 0.9 + a) + Math.cos(j * 0.8 + b))));
+      for (let k = 0; k < h; k++) list.push([i, j, k]);
+    }
+    list.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1]) || p[2] - q[2]); // painter's order
+    for (const [i, j, k] of list) {
+      const x = OX + (i - j) * S, y = OY + (i + j) * S / 2 - k * S;
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'cube');
+      g.appendChild(poly([[x, y], [x + S, y + S / 2], [x, y + S], [x - S, y + S / 2]], 'f v' + (k + 1)));
+      g.appendChild(poly([[x - S, y + S / 2], [x, y + S], [x, y + 2 * S], [x - S, y + 1.5 * S]], 'f sl'));
+      g.appendChild(poly([[x, y + S], [x + S, y + S / 2], [x + S, y + 1.5 * S], [x, y + 2 * S]], 'f sr'));
+      vox.appendChild(g); cubes.push(g);
+    }
+    world++; tag.textContent = 'world sample #' + world; idx = 0;
+  }
+  build();
+  setInterval(() => {
+    if (idx < cubes.length) cubes[idx++].classList.add('on');
+    else if (idx++ > cubes.length + 25) build();
+  }, 90);
+
+  /* ---------- Robot arm ---------- */
+  const sh = document.getElementById('shoulder'), el = document.getElementById('elbow');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tick(t) {
+    const s = t / 1000;
+    sh.setAttribute('transform', `rotate(${-8 + 12 * Math.sin(s * 1.6)} 340 268)`);
+    el.setAttribute('transform', `rotate(${10 + 18 * Math.sin(s * 1.6 + 1)} 340 226)`);
+    requestAnimationFrame(tick);
+  }
+  if (!still) requestAnimationFrame(tick);
+
+  /* ---------- Imagined rollout frames ---------- */
+  const fr = document.getElementById('frames');
+  for (let f = 0; f < 5; f++) {
+    const w = document.createElement('div'); w.className = 'fw';
+    const box = document.createElement('div');
+    box.className = 'fr' + (f === 0 ? ' obs' : '');
+    box.style.animationDelay = (f * 0.45) + 's';
+    for (let k = 0; k <= f; k++) {
+      const u = k / 4, d = document.createElement('i');
+      if (k < f) d.className = 'g';           // faint trail of past positions
+      d.style.left = (15 + u * 70) + '%';
+      d.style.top = (82 - 256 * u * (1 - u)) + '%';
+      box.appendChild(d);
+    }
+    const cap = document.createElement('span');
+    cap.textContent = f === 0 ? 't' : 't+' + f;
+    w.append(box, cap); fr.appendChild(w);
+  }
+
+  /* ---------- Training progress ---------- */
+  const TARGET = 72;   // change to set how "done" the site looks
+  const fill = document.getElementById('fill'), ep = document.getElementById('ep'), loss = document.getElementById('loss');
+  const L = x => 1.2 * Math.exp(-x / 18) + 0.031;
+  let p = 0;
+  const tm = setInterval(() => {
+    p++;
+    fill.style.width = p + '%';
+    ep.textContent = `epoch ${p}/100`;
+    loss.textContent = L(p).toFixed(3);
+    if (p >= TARGET) {
+      clearInterval(tm);
+      setInterval(() => { loss.textContent = (L(TARGET) + (Math.random() - .5) * .004).toFixed(3); }, 900);
+    }
+  }, 35);
+
+  /* ---------- Status messages ---------- */
+  const msgs = ['Encoding observations', 'Learning latent dynamics', 'Rolling out imagined futures', 'Planning in latent space', 'Decoding the portfolio'];
+  const st = document.getElementById('status');
+  let m = 0;
+  setInterval(() => { m = (m + 1) % msgs.length; st.textContent = msgs[m]; }, 2500);
+</script>
+</body>
 </html>
